@@ -137,8 +137,9 @@ function parseScheme(s) {
   const timed = /sec|min|breath|\bm\b/i.test(s);
   return { sets: +m[1], low: +m[2], top: timed ? null : +(m[3] || m[2]) };
 }
-function bumpSets(s) { return String(s).replace(/^(\d+)/, n => +n + 1); }
+function bumpSets(s) { return String(s).replace(/^(\d+)/, n => Math.min(3, +n + 1)); } // 3 sets is the ceiling for every move
 function dropSet(s) { return String(s).replace(/^(\d+)/, n => Math.max(1, +n - 1)); }
+function capSets(s, max) { return String(s).replace(/^(\d+)/, n => Math.min(+n, max)); } // a swap never adds sets
 
 /* ---------- plan resolution ----------
    Sequence-based scheduling (spec §5): serve the next day in the
@@ -199,11 +200,11 @@ function planFor(week, day, opts) {
     if (state.unavailable[e.name] && e.alts && e.alts.length) {
       const a = e.alts.find(al => !used.has(al.name)) || e.alts[0];
       used.add(a.name);
-      return { name: a.name, scheme: a.scheme, rest: e.rest, cues: e.cues, note: a.note, tag: e.tag, swappedFrom: e.name };
+      return { name: a.name, scheme: capSets(a.scheme, parseSetCount(e.scheme)), rest: e.rest, cues: e.cues, note: a.note, tag: e.tag, swappedFrom: e.name };
     }
     return e;
   });
-  if (state.phase1) {
+  if (state.phase1 && week !== 1) {
     ex = ex.map((e, i) => i < 2 ? { ...e, scheme: bumpSets(e.scheme) } : e);
     if (day === 4) {
       const at = ex.findIndex(e => e.name === 'Face Pull');
@@ -299,7 +300,7 @@ function applySwaps(fresh, swaps, day) {
     const i = fresh.ex.findIndex(e => e.name === orig);
     const meta = exMeta(day, orig);
     const alt = meta && meta.alts && meta.alts.find(a => a.name === swaps[orig]);
-    if (i !== -1 && alt) fresh.ex[i] = freshExFromPlan(fresh.lighter ? { ...alt, scheme: dropSet(alt.scheme) } : alt);
+    if (i !== -1 && alt) fresh.ex[i] = freshExFromPlan({ ...alt, scheme: capSets(fresh.lighter ? dropSet(alt.scheme) : alt.scheme, parseSetCount(fresh.ex[i].scheme)) });
   });
   fresh.swaps = Object.assign({}, swaps);
 }
@@ -338,7 +339,9 @@ function buildLog(iso, dayOverride) {
       fresh.ex = fresh.ex.map(e => {
         const s = byName[e.name];
         if (!s) return e;
-        const n = e.sets.length;
+        // keep every logged set even if the plan now has fewer (e.g. an old 4-set day)
+        const logged = Array.isArray(s.sets) ? s.sets.reduce((k, x, i) => (x && (x.done || x.w || x.r)) ? i + 1 : k, 0) : 0;
+        const n = Math.max(e.sets.length, logged);
         let sets;
         if (Array.isArray(s.sets)) {
           sets = Array.from({ length: n }, (_, k) => s.sets[k] ? { w: s.sets[k].w || '', r: s.sets[k].r || '', done: !!s.sets[k].done } : { w: '', r: '', done: false });
@@ -530,7 +533,7 @@ function pickEvolutionPrompt() {
 
   // volume bump waits until she's out of the recovery/ease-back window
   if (!state.phase1 && !gentleMode() && promptAvailable('volumeBump') && weeksConsistent(4, 3)) {
-    return { id: 'volumeBump', emoji: '📈', title: 'Ready for a little more?', body: 'Four strong weeks in a row. Want to add one set to the first two lifts of each day (and bring Hammer Curls + Rope Pushdowns back)? One change, big payoff.', accept: 'Yes — level up', later: 'Not yet' };
+    return { id: 'volumeBump', emoji: '📈', title: 'Ready for a little more?', body: 'Four strong weeks in a row. Want split squats and both chest presses up to 3 sets, plus Hammer Curls and Rope Pushdowns back on Day 4? One change, big payoff.', accept: 'Yes — level up', later: 'Not yet' };
   }
   if (promptAvailable('deload') && sessions.length >= 28 && (!state.lastDeload || daysBetween(state.lastDeload, todayISO()) > 63)) {
     return { id: 'deload', emoji: '🌿', title: 'Deload week?', body: 'You\'ve been training hard for a couple of months. One easy week — same exercises, about 40% lighter — and you come back stronger. Recovery is part of the program.', accept: 'Take the easy week', later: 'Maybe later' };
@@ -2369,7 +2372,9 @@ document.addEventListener('click', e => {
   else if (a === 'swap-pick') {
     const orig = t.dataset.orig, alt = t.dataset.alt;
     if (alt) current.swaps[orig] = alt; else delete current.swaps[orig];
-    const rebuilt = blankLog(viewDate, current.day);
+    const rebuilt = blankLog(viewDate, current.day, current.express); // keep today's lunch/full shape
+    rebuilt.lighter = current.lighter;
+    if (rebuilt.lighter) applyLighter(rebuilt, viewDate, current.day);
     applySwaps(rebuilt, current.swaps, current.day);
     // keep ticked values for unchanged rows
     const byName = {}; current.ex.forEach(x => { byName[x.name] = x; });

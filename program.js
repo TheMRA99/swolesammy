@@ -103,17 +103,17 @@ const DAYS = {
     ex: [
       { name: 'Hip Thrust Machine', scheme: { 1: '2×10', 2: '3×8–10', 3: '3×8 heavier', 4: '3×10' }, rest: '90 sec', ramp: true, cues: ['Chin tucked, ribs down', 'Drive through heels to full lockout', '1-sec squeeze at the top', 'Exhale as you lift', RISE_SLOW], avoid: 'Don\'t arch the lower back at the top.', note: 'Your main power lift.', alts: [
         { name: 'Glute Bridge', scheme: '3×12', tag: '✅', note: 'Floor version — shorter range, very back-friendly.' },
-        { name: 'Single-Leg Hip Thrust', scheme: '3×10 each', tag: '🔄', note: 'Bodyweight or light — extra glute focus, evens out the sides.' },
+        { name: 'Single-Leg Hip Thrust', scheme: '2×10 each', tag: '🔄', note: 'Bodyweight or light — extra glute focus, evens out the sides.' },
         { name: 'Cable Pull-Through', scheme: '3×12', tag: '🔄', note: 'Rope between the legs, hinge and squeeze to stand. Keep it light.' },
       ] },
       { name: 'Romanian Deadlift', scheme: { 1: '2×10', 2: '3×10', 3: '3×10 heavier', 4: '3×10' }, rest: '90 sec', ramp: true, cues: ['Flat back, proud chest', 'Soft knees, push hips back', 'Feel the hamstring stretch', 'Exhale on the way up', '“Close a car door with your hips”', 'Earn your depth — lower only as far as your back stays flat (just below the knee to start). Your range grows on its own as you loosen up.'], avoid: 'If your back starts to round, that\'s your bottom — come back up. Don\'t chase a deeper stretch.', note: 'Deeper isn\'t better here — a flat back is. Depth comes with time.', alts: [
         { name: 'Seated Hamstring Curl', scheme: '3×12', tag: '✅', note: 'Isolates the hamstrings, zero spinal load — your safest hamstring builder.' },
-        { name: 'Single-Leg RDL', scheme: '3×8 each', tag: '🔄', note: 'Balance + hamstring + glute. Keep it light, flat back.' },
+        { name: 'Single-Leg RDL', scheme: '2×8 each', tag: '🔄', note: 'Balance + hamstring + glute. Keep it light, flat back.' },
         { name: 'Hip Thrust Machine', scheme: '3×10', tag: '✅', note: 'If RDLs ever bug your back, extra thrust covers the glutes.' },
       ] },
       { name: 'Seated Hamstring Curl', scheme: '2×12', rest: '60 sec', cues: ['2 sec down, 1 sec squeeze'], alts: [
-        { name: 'Lying Hamstring Curl', scheme: '3×12', tag: '✅', note: 'Same muscle, different machine.' },
-        { name: 'Stability Ball Leg Curl', scheme: '3×12', tag: '🔄', note: 'Heels on a ball, bridge up and curl it in. Core + hamstrings, no spinal load.' },
+        { name: 'Lying Hamstring Curl', scheme: '2×12', tag: '✅', note: 'Same muscle, different machine.' },
+        { name: 'Stability Ball Leg Curl', scheme: '2×12', tag: '🔄', note: 'Heels on a ball, bridge up and curl it in. Core + hamstrings, no spinal load.' },
       ] },
       { name: 'Hip Abduction Machine', scheme: '2×15', rest: '60 sec', cues: ['Lean slightly forward', 'Push knees apart slowly', 'Feel the sides of the hips working'], note: 'Strong, steady hips — a confident stride.', alts: [
         { name: 'Seated Banded Abduction', scheme: '2×15–20', tag: '✅', note: 'Mini band above knees, any bench.' },
@@ -125,8 +125,8 @@ const DAYS = {
         { name: 'Side-Lying Adduction Raise', scheme: '2×12 each side', tag: '✅', note: 'Small slow range is perfect.' },
       ] },
       { name: 'Pallof Press', scheme: '2×12 each side', rest: '60 sec', tag: 'core', cues: ['Press, pause, resist the twist'], note: 'Deep core — strength from the inside out.', alts: [
-        { name: 'Band Anti-Rotation Hold', scheme: '3×20 sec each', tag: '✅', note: 'Same anti-rotation job, just held still.' },
-        { name: 'BOSU + Med-Ball Hold', scheme: '3×30 sec', tag: '🔄', note: 'Kneel on the half-BOSU holding a ball at the chest. Fun balance challenge — trains the core a little differently.' },
+        { name: 'Band Anti-Rotation Hold', scheme: '2×20 sec each', tag: '✅', note: 'Same anti-rotation job, just held still.' },
+        { name: 'BOSU + Med-Ball Hold', scheme: '2×30 sec', tag: '🔄', note: 'Kneel on the half-BOSU holding a ball at the chest. Fun balance challenge — trains the core a little differently.' },
         { name: 'Suitcase Carry', scheme: '1×30 m each', tag: '✅', note: 'Hold a weight in one hand and walk tall — your core resists the lean.' },
       ] },
       { name: 'Glute Bridge', scheme: '2×15', rest: '60 sec', cues: ['Hips high, ribs down', 'Hard glute squeeze at the top', '1-sec pause', RISE_SLOW], note: 'Glute-focused and spine-friendly — all the work, none of the lower-back load.', alts: [
@@ -148,17 +148,17 @@ const DAYS = {
     ex: [
       { name: 'Lat Pulldown', scheme: '3×10', rest: '90 sec', ramp: true, cues: ['Flat back, proud chest', '“Drive elbows into your pockets”', 'No yanking — control the way back up'], note: 'Vertical pull — the road to your first pull-up.', alts: [
         { name: 'Assisted Pull-Up', scheme: '3×8', tag: '✅', note: 'Machine or band assisted. Same vertical pull — and a milestone goal lift. 🌟' },
-        { name: 'Single-Arm Lat Pulldown', scheme: '3×10 each', tag: '🔄', note: 'One side at a time — evens out left and right.' },
+        { name: 'Single-Arm Lat Pulldown', scheme: '2×10 each', tag: '🔄', note: 'One side at a time — evens out left and right.' },
         { name: 'Straight-Arm Pulldown', scheme: '3×12', tag: '🔄', note: 'More lat isolation, less biceps.' },
       ] },
       { name: 'Seated Cable Row', scheme: '3×10', rest: '90 sec', cues: ['Flat back, proud chest', 'Pull to the lower ribs', 'Squeeze the shoulder blades', 'Slow return'], note: 'Horizontal pull — mid-back thickness and posture.', alts: [
         { name: 'Chest-Supported Row', scheme: '3×10', tag: '✅', note: 'Chest on the pad — zero lower-back load, perfect for you.' },
-        { name: 'Single-Arm Dumbbell Row', scheme: '3×10 each', tag: '✅', note: 'Already on this day — doubles as the row swap.' },
+        { name: 'Single-Arm Dumbbell Row', scheme: '2×10 each', tag: '✅', note: 'Already on this day — doubles as the row swap.' },
         { name: 'Inverted Row', scheme: '3×8–12', tag: '🔄', note: 'Bodyweight horizontal pull — change the angle for difficulty.' },
       ] },
-      { name: 'Single-Arm Dumbbell Row', scheme: '3×10 each', rest: '90 sec', cues: ['Hand and knee on the bench, flat back', 'Pull the dumbbell to your hip', 'No torso twisting'], note: 'Evens out left and right, and teaches a braced flat back.', alts: [
-        { name: 'Chest-Supported Row', scheme: '3×10', tag: '✅', note: 'Chest on an incline bench — zero lower-back load.' },
-        { name: 'Single-Arm Cable Row', scheme: '3×10 each', tag: '✅', note: 'The cable version, one side at a time.' },
+      { name: 'Single-Arm Dumbbell Row', scheme: '2×10 each', rest: '90 sec', cues: ['Hand and knee on the bench, flat back', 'Pull the dumbbell to your hip', 'No torso twisting'], note: 'Evens out left and right, and teaches a braced flat back.', alts: [
+        { name: 'Chest-Supported Row', scheme: '2×10', tag: '✅', note: 'Chest on an incline bench — zero lower-back load.' },
+        { name: 'Single-Arm Cable Row', scheme: '2×10 each', tag: '✅', note: 'The cable version, one side at a time.' },
       ] },
       { name: 'Face Pull', scheme: '2×15', rest: '60 sec', cues: ['Pull toward the eyes', 'Elbows high, nice and slow'], note: 'Posture gold.', alts: [
         { name: 'Band Pull-Apart', scheme: '2×20', tag: '✅', note: 'Same rear-delt job, zero equipment.' },
@@ -168,14 +168,14 @@ const DAYS = {
         { name: 'Bent-Over Rear Delt Raise', scheme: '2×15', tag: '✅', note: 'Chest on an incline bench to protect your back. Same muscle.' },
         { name: 'Face Pull', scheme: '2×15', tag: '✅', note: 'Interchangeable rear-delt work.' },
       ] },
-      { name: 'Dumbbell Lateral Raise', scheme: '4×12', rest: '60 sec', cues: ['Lead with the elbows', 'No swinging'], note: 'Strong, capable shoulders — they carry everything.', alts: [
-        { name: 'Cable Lateral Raise', scheme: '3×12 each', tag: '✅', note: 'Constant tension — many find it even better.' },
+      { name: 'Dumbbell Lateral Raise', scheme: '3×12', rest: '60 sec', cues: ['Lead with the elbows', 'No swinging'], note: 'Strong, capable shoulders — they carry everything.', alts: [
+        { name: 'Cable Lateral Raise', scheme: '2×12 each', tag: '✅', note: 'Constant tension — many find it even better.' },
         { name: 'Machine Lateral Raise', scheme: '3×12', tag: '✅', note: 'Guided path if your gym has one.' },
-        { name: 'Leaning Lateral Raise', scheme: '3×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
+        { name: 'Leaning Lateral Raise', scheme: '2×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
       ] },
-      { name: 'Knee Tucks', scheme: '3×12', rest: '60 sec', tag: 'core', cues: ['Slow', 'Exhale as knees pull in', 'Keep the lower back relaxed on the bench'], alts: [
-        { name: 'Reverse Crunch', scheme: '3×12', tag: '✅', note: 'Knees to chest, lift the hips a touch. Lower-ab focus.' },
-        { name: 'Hanging Knee Raise', scheme: '3×12', tag: '🔄', note: 'A progression once your grip allows — more challenging.' },
+      { name: 'Knee Tucks', scheme: '2×12', rest: '60 sec', tag: 'core', cues: ['Slow', 'Exhale as knees pull in', 'Keep the lower back relaxed on the bench'], alts: [
+        { name: 'Reverse Crunch', scheme: '2×12', tag: '✅', note: 'Knees to chest, lift the hips a touch. Lower-ab focus.' },
+        { name: 'Hanging Knee Raise', scheme: '2×10', tag: '🔄', note: 'A progression once your grip allows — more challenging.' },
       ] },
       { name: 'Dead Hang', scheme: '2×15–20 sec', rest: '60 sec', tag: 'core', cues: ['Relaxed shoulders — let the lats pull your shoulder blades down', 'Easy breath', 'Soft knees, no swinging', 'Step down onto a box — no dropping'], note: 'Grip + shoulder opener — a lovely full-body stretch.', alts: [
         { name: 'Band-Assisted Dead Hang', scheme: '2×20 sec', tag: '✅', note: 'Loop a band from the bar for a little lift.' },
@@ -200,18 +200,18 @@ const DAYS = {
     ex: [
       { name: 'Hip Thrust Machine', scheme: { 1: '2×10', 2: '3×8', 3: '3×8 heavier', 4: '3×8' }, rest: '90 sec', ramp: true, cues: ['Same beautiful form as Day 1', 'Exhale as you lift', RISE_SLOW], note: 'Heaviest hip thrust day of the week.', alts: [
         { name: 'Glute Bridge', scheme: '3×12', tag: '✅', note: 'Floor version — shorter range, very back-friendly.' },
-        { name: 'Single-Leg Hip Thrust', scheme: '3×10 each', tag: '🔄', note: 'Bodyweight or light — extra glute focus, evens out the sides.' },
+        { name: 'Single-Leg Hip Thrust', scheme: '2×10 each', tag: '🔄', note: 'Bodyweight or light — extra glute focus, evens out the sides.' },
         { name: 'Cable Pull-Through', scheme: '3×12', tag: '🔄', note: 'Rope between the legs, hinge and squeeze to stand. Keep it light.' },
       ] },
-      { name: 'Bulgarian Split Squat', scheme: '3×8 each leg', rest: '90 sec', cues: ['Long stride, slight forward lean', 'Front heel planted', 'Exhale on the way up', 'One hand on a rack or bench — steadier, so you can go heavier'], avoid: 'Never grind to failure on these.', note: 'The great evener — both legs get strong.', alts: [
-        { name: 'Reverse Lunge', scheme: '3×8 each', tag: '✅', note: 'Same unilateral pattern — easier on the knees.' },
-        { name: 'Step-Up', scheme: '3×10 each', tag: '✅', note: 'Onto a bench, drive through the heel. Great for glutes and balance.' },
-        { name: 'Split Squat', scheme: '3×10 each', tag: '✅', note: 'Both feet on the floor — easier if the elevated foot bugs you, still excellent.' },
+      { name: 'Bulgarian Split Squat', scheme: '2×8 each leg', rest: '90 sec', cues: ['Long stride, slight forward lean', 'Front heel planted', 'Exhale on the way up', 'One hand on a rack or bench — steadier, so you can go heavier'], avoid: 'Never grind to failure on these.', note: 'The great evener — both legs get strong.', alts: [
+        { name: 'Reverse Lunge', scheme: '2×8 each', tag: '✅', note: 'Same unilateral pattern — easier on the knees.' },
+        { name: 'Step-Up', scheme: '2×10 each', tag: '✅', note: 'Onto a bench, drive through the heel. Great for glutes and balance.' },
+        { name: 'Split Squat', scheme: '2×10 each', tag: '✅', note: 'Both feet on the floor — easier if the elevated foot bugs you, still excellent.' },
       ] },
       { name: 'Leg Press', scheme: '2×12', rest: '90 sec', ramp: true, cues: ['Feet high and shoulder-width', 'Drive through the heels', 'Exhale on the push', RISE_SLOW], alts: [
-        { name: 'Goblet Squat', scheme: '3×12', tag: '✅', note: 'Hold a dumbbell at the chest, upright torso — very back-friendly.' },
-        { name: 'Hack Squat Machine', scheme: '3×12', tag: '✅', note: 'Similar to the leg press, a touch more quad.' },
-        { name: 'Heel-Elevated DB Squat', scheme: '3×12', tag: '🔄', note: 'Heels on a small plate — more quad emphasis.' },
+        { name: 'Goblet Squat', scheme: '2×12', tag: '✅', note: 'Hold a dumbbell at the chest, upright torso — very back-friendly.' },
+        { name: 'Hack Squat Machine', scheme: '2×12', tag: '✅', note: 'Similar to the leg press, a touch more quad.' },
+        { name: 'Heel-Elevated DB Squat', scheme: '2×12', tag: '🔄', note: 'Heels on a small plate — more quad emphasis.' },
       ] },
       { name: 'Cable Kickback', scheme: '2×15 each leg', rest: '60 sec', cues: ['Slow — no momentum'], alts: [
         { name: 'Banded Kickback', scheme: '2×15 each leg', tag: '✅', note: 'Band low or around ankles, same cues.' },
@@ -265,14 +265,14 @@ const DAYS = {
         { name: 'Floor DB Fly', scheme: '2×12', tag: '🔄', note: 'On the floor — easy on the shoulders.' },
       ] },
       { name: 'Dumbbell Shoulder Press', scheme: '2×10', rest: '90 sec', cues: ['Sit tall on a bench with back support', 'Press up smoothly — breathe out as you press', 'Stop just short of locked elbows', 'Lower with control'], alts: [
-        { name: 'Shoulder Press Machine', scheme: '3×10', tag: '✅', note: 'Guided path, back supported.' },
-        { name: 'Arnold Press', scheme: '3×10', tag: '🔄', note: 'Rotational press — more front-delt.' },
-        { name: 'Landmine Press', scheme: '3×10 each', tag: '🔄', note: 'A shoulder-friendly angle if shoulders feel cranky.' },
+        { name: 'Shoulder Press Machine', scheme: '2×10', tag: '✅', note: 'Guided path, back supported.' },
+        { name: 'Arnold Press', scheme: '2×10', tag: '🔄', note: 'Rotational press — more front-delt.' },
+        { name: 'Landmine Press', scheme: '2×10 each', tag: '🔄', note: 'A shoulder-friendly angle if shoulders feel cranky.' },
       ] },
-      { name: 'Dumbbell Lateral Raise', scheme: '4×12', rest: '60 sec', cues: ['Slight lean forward', 'Lead with the elbows', 'No swinging'], alts: [
-        { name: 'Cable Lateral Raise', scheme: '3×12 each', tag: '✅', note: 'Constant tension — many find it even better.' },
+      { name: 'Dumbbell Lateral Raise', scheme: '3×12', rest: '60 sec', cues: ['Slight lean forward', 'Lead with the elbows', 'No swinging'], alts: [
+        { name: 'Cable Lateral Raise', scheme: '2×12 each', tag: '✅', note: 'Constant tension — many find it even better.' },
         { name: 'Machine Lateral Raise', scheme: '3×12', tag: '✅', note: 'Guided path if your gym has one.' },
-        { name: 'Leaning Lateral Raise', scheme: '3×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
+        { name: 'Leaning Lateral Raise', scheme: '2×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
       ] },
       { name: 'Overhead Rope Extension', scheme: '2×12', rest: '60 sec', cues: ['Full stretch at the bottom', 'Elbows close to the head'], note: 'Pump exercise — enjoy.', alts: [
         { name: 'Rope Pushdown', scheme: '2×12', tag: '✅', note: 'Other end of the same cable — triceps.' },
@@ -293,12 +293,12 @@ const DAYS = {
         { name: 'Band-Assisted Dead Hang', scheme: '2×20 sec', tag: '✅', note: 'Loop a band from the bar for a little lift.' },
         { name: 'DB Hold', scheme: '2×30 sec each hand', tag: '✅', note: 'Heavy dumbbell held tall — same grip benefit at home.' },
       ] },
-      { name: 'Front Plank', scheme: '3×30–45 sec', rest: '60 sec', tag: 'core', cues: ['Squeeze glutes, ribs down', 'Breathe'], note: 'Floor work last — get down once, take your time getting up.', alts: [
-        { name: 'Dead Bug', scheme: '3×10 each side', tag: '✅', note: 'Anti-extension option if wrists or shoulders complain.' },
-        { name: 'Stability Ball Plank', scheme: '3×30 sec', tag: '🔄', note: 'Forearms on a ball — harder.' },
+      { name: 'Front Plank', scheme: '2×20–30 sec', rest: '60 sec', tag: 'core', cues: ['Squeeze glutes, ribs down', 'Breathe'], note: 'Floor work last — get down once, take your time getting up.', alts: [
+        { name: 'Dead Bug', scheme: '2×10 each side', tag: '✅', note: 'Anti-extension option if wrists or shoulders complain.' },
+        { name: 'Stability Ball Plank', scheme: '2×20 sec', tag: '🔄', note: 'Forearms on a ball — harder.' },
       ] },
-      { name: 'Side Plank', scheme: '4×30 sec', rest: '60 sec', tag: 'core', cues: ['Long line, hips lifted', 'Alternate sides — left, right, left, right', RISE_SLOW], note: 'One set per side, four sets total.', alts: [
-        { name: 'BOSU Side Plank', scheme: '4×30 sec', tag: '🔄', note: 'Add instability when you\'re ready. Alternate sides.' },
+      { name: 'Side Plank', scheme: '2×20 sec each side', rest: '60 sec', tag: 'core', cues: ['Long line, hips lifted', 'Alternate sides — left, right, left, right', RISE_SLOW], note: 'Two holds a side — alternate left and right.', alts: [
+        { name: 'BOSU Side Plank', scheme: '2×20 sec each side', tag: '🔄', note: 'Add instability when you\'re ready. Alternate sides.' },
       ] },
     ],
     cardio: 'StairMaster · 12–15 min · steady pace — heart & stamina',
@@ -308,7 +308,6 @@ const DAYS = {
 const PHASE1_EXTRA_D4 = [
   { name: 'Hammer Curl', scheme: '2×12', rest: '60 sec', cues: ['Neutral grip, no swinging'] },
   { name: 'Rope Tricep Pushdown', scheme: '2×12', rest: '60 sec', cues: ['Elbows pinned', 'Full extension and squeeze'] },
-  { name: 'Dumbbell Pullover', scheme: '2×12', rest: '60 sec', cues: ['Soft elbows', 'Big stretch overhead', 'Pull it over with chest and lats'] },
 ];
 
 function resolveScheme(scheme, week) {
