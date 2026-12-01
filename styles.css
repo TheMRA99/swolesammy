@@ -201,6 +201,8 @@ body[data-tab="settings"] #tab-settings { display: block; }
   color: transparent; -webkit-text-fill-color: transparent;
 }
 .day-hero .statement { margin-top: 12px; font-size: 15px; font-weight: 600; color: var(--muted); }
+.day-hero .chips { margin-top: 14px; }
+.day-hero .chips .chip-toggle { min-height: 44px; }
 .day-hero .statement b, .statement b { color: var(--rose-deep); font-weight: 900; }
 
 /* ---------- quote / message card ---------- */

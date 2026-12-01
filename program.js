@@ -556,8 +556,8 @@ const ROUGH_SYMPTOMS = ['Cramps', 'Headache', 'Bloating', 'Low energy', 'Stresse
 const EVENING_CARDIO = 'Bike · 12–15 min · steady, chatty pace';
 /* [INTERNAL] Lunch express (Nov 2026): she trains in her weekday lunch hour when
    work allows, ~18 h after the tablet (its quietest window — good for lifting), but
-   only ~40 min once she's changed. So weekday 10am–3pm sessions are served trimmed,
-   automatically (no choice to make): the main lifts + grip/carry work stay, the
+   only ~40 min once she's changed. So weekday 11am–1pm sessions are served trimmed
+   by default, with a one-tap switch to the full session: the main lifts + grip/carry work stay, the
    accessories and floor moves wait for full sessions, and the finisher is a short
    easy bike so she isn't drenched going back to the office. Names match DAYS. */
 const EXPRESS = {

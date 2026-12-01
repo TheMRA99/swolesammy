@@ -800,11 +800,11 @@ function afterEveningTablet(iso) {
   const tick = timeLabelMinutes(((state.logs[todayISO()] || {}).suppTimes || {}).evetab);
   return tick !== null ? now.getHours() * 60 + now.getMinutes() >= tick : now.getHours() >= 17;
 }
-// Weekday lunch hour (10am–3pm, Mon–Fri) → the trimmed ~40-min session
+// Weekday lunch hour (11am–1pm, Mon–Fri) → the trimmed ~40-min session by default; she can pick the full one
 function lunchExpress(iso) {
   if ((iso || todayISO()) !== todayISO()) return false;
   const now = new Date(), wd = now.getDay(), h = now.getHours();
-  return wd >= 1 && wd <= 5 && h >= 10 && h < 15;
+  return wd >= 1 && wd <= 5 && h >= 11 && h < 13;
 }
 function tabletSettling() {
   const first = Object.keys(state.logs).sort().find(d => (state.logs[d].supps || []).includes('evetab'));
@@ -1291,6 +1291,10 @@ function renderToday() {
           <div class="micro">${esc(plan.hero.micro)}${plan.express ? ' · LUNCH EXPRESS ⚡' : ''}${current.lighter ? ' · LIGHTER 💗' : ''}</div>
           <div class="big">${esc(plan.hero.big)}<span>${esc(plan.hero.small)}</span></div>
           <div class="statement">${plan.tagline}</div>
+          ${isToday && (current.express || lunchExpress(viewDate)) ? `<div class="chips">
+            <button class="chip-toggle ${current.express ? 'on' : ''}" data-action="set-express" data-v="1" aria-pressed="${!!current.express}">⚡ Lunch version</button>
+            <button class="chip-toggle ${current.express ? '' : 'on'}" data-action="set-express" data-v="0" aria-pressed="${!current.express}">💪 Full session</button>
+          </div>` : ''}
         </div>`);
       if (plan.warmup) {
         parts.push(`
@@ -2368,6 +2372,10 @@ document.addEventListener('click', e => {
     current = buildLog(viewDate, current.day); commit();
     renderToday();
     setTimeout(() => alert('Swapped for good 💛 — you won\'t be shown that one again. You can undo this anytime in Settings → My gym. And if pain keeps showing up, a quick physio visit is always worth it.'), 30);
+  }
+  else if (a === 'set-express') {
+    const v = t.dataset.v === '1';
+    if (current.express !== v) { current.express = v; current.chosen = true; commit(); current = buildLog(viewDate, current.day); commit(); renderToday(); }
   }
   else if (a === 'swap-pick') {
     const orig = t.dataset.orig, alt = t.dataset.alt;
