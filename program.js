@@ -128,6 +128,7 @@ const DAYS = {
         { name: 'Band Anti-Rotation Hold', scheme: '2×20 sec each', tag: '✅', note: 'Same anti-rotation job, just held still.' },
         { name: 'BOSU + Med-Ball Hold', scheme: '2×30 sec', tag: '🔄', note: 'Kneel on the half-BOSU holding a ball at the chest. Fun balance challenge — trains the core a little differently.' },
         { name: 'Suitcase Carry', scheme: '1×30 m each', tag: '✅', note: 'Hold a weight in one hand and walk tall — your core resists the lean.' },
+        { name: 'Hand-Over-Hand Cable Pull', scheme: '2×10 each side', tag: '🔄', note: 'Half-kneeling, side-on to a cable: pull the rope in hand over hand while your hips stay square. Your core resists the twist — light weight is plenty.' },
       ] },
       { name: 'Glute Bridge', scheme: '2×15', rest: '60 sec', cues: ['Hips high, ribs down', 'Hard glute squeeze at the top', '1-sec pause', RISE_SLOW], note: 'Glute-focused and spine-friendly — all the work, none of the lower-back load.', alts: [
         { name: 'Single-Leg Glute Bridge', scheme: '2×12 each leg', tag: '🔄', note: 'Harder — one leg, 1-sec pause at the top.' },
@@ -171,6 +172,7 @@ const DAYS = {
       { name: 'Dumbbell Lateral Raise', scheme: '3×12', rest: '60 sec', cues: ['Lead with the elbows', 'No swinging'], note: 'Strong, capable shoulders — they carry everything.', alts: [
         { name: 'Cable Lateral Raise', scheme: '2×12 each', tag: '✅', note: 'Constant tension — many find it even better.' },
         { name: 'Machine Lateral Raise', scheme: '3×12', tag: '✅', note: 'Guided path if your gym has one.' },
+        { name: 'Chest-Supported Lateral Raise', scheme: '3×12', tag: '✅', note: 'Chest on an incline bench — strict reps, nothing to swing, easy on your back.' },
         { name: 'Leaning Lateral Raise', scheme: '2×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
       ] },
       { name: 'Knee Tucks', scheme: '2×12', rest: '60 sec', tag: 'core', cues: ['Slow', 'Exhale as knees pull in', 'Keep the lower back relaxed on the bench'], alts: [
@@ -272,6 +274,7 @@ const DAYS = {
       { name: 'Dumbbell Lateral Raise', scheme: '3×12', rest: '60 sec', cues: ['Slight lean forward', 'Lead with the elbows', 'No swinging'], alts: [
         { name: 'Cable Lateral Raise', scheme: '2×12 each', tag: '✅', note: 'Constant tension — many find it even better.' },
         { name: 'Machine Lateral Raise', scheme: '3×12', tag: '✅', note: 'Guided path if your gym has one.' },
+        { name: 'Chest-Supported Lateral Raise', scheme: '3×12', tag: '✅', note: 'Chest on an incline bench — strict reps, nothing to swing, easy on your back.' },
         { name: 'Leaning Lateral Raise', scheme: '2×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
       ] },
       { name: 'Overhead Rope Extension', scheme: '2×12', rest: '60 sec', cues: ['Full stretch at the bottom', 'Elbows close to the head'], note: 'Pump exercise — enjoy.', alts: [
@@ -283,6 +286,7 @@ const DAYS = {
         { name: 'Cable Curl', scheme: '2×12', tag: '✅', note: 'Constant-tension biceps.' },
         { name: 'Hammer Curl', scheme: '2×12', tag: '🔄', note: 'Neutral grip — forearms + biceps.' },
         { name: 'Incline Dumbbell Curl', scheme: '2×10', tag: '🔄', note: 'A bigger stretch on the biceps.' },
+        { name: 'Curl Ladder', scheme: '2×12', tag: '🔄', note: '3 reps each grip without putting the dumbbells down: wide → hammer → palms down → standard. Light weights — a fun pump.' },
       ] },
       { name: 'Farmer\'s Carry', scheme: '2×30–40 m', rest: '90 sec', dist: true, cues: ['Flat back, proud chest', 'Heaviest dumbbells you can hold tall', 'Shoulders back, controlled steps'], note: 'Grip, core, carrying strength — a quiet confidence-builder. Variation: Suitcase Carry — weight in ONE hand, alternate sides; your core resists the lean, a lovely safe back-toughener. Log kg per hand and metres.', alts: [
         { name: 'Suitcase Carry', scheme: '1×30–40 m each', tag: '✅', note: 'Weight in ONE hand — your core resists the lean. A lovely safe back-toughener.' },
@@ -383,13 +387,14 @@ const HIP_ROUTINE = {
 /* Quick mobility + deep-strength minutes — lovely after a desk day,
    and it makes the leg days feel smoother too. */
 const SQUAT_RESET = {
-  title: 'Deep Squat Reset · 3 min',
+  title: 'Deep Squat Reset · 4 min',
   sub: 'Sink low, breathe, stand taller — 3× a week',
   safety: 'Balance feeling shy? Hold a doorframe or pole — totally allowed, forever.',
   items: [
     { name: 'Deep Squat Hold', scheme: '2 × 30 sec', hint: 'heels down, chest proud, elbows gently nudge the knees out · just sit in it and breathe' },
     { name: 'Glute Bridge Hold', scheme: '1 × 30 sec', hint: 'ribs down, hard squeeze at the top' },
     { name: '90/90 Breathing', scheme: '× 5 breaths', hint: 'slow exhales, feel everything soften' },
+    { name: 'Low Lunge Stretch', scheme: '30 sec each side', hint: 'back knee on a cushion, tuck your tail and squeeze that glute, then ease forward — the front of the hip opens up after a day of sitting' },
   ],
 };
 
