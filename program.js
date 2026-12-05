@@ -94,7 +94,7 @@ const RISE_SLOW = 'Up slowly — sit a breath before you stand';
 const DAYS = {
   1: {
     warmup: [
-      'Treadmill walk · 5 min · easy 5 km/h',
+      'Treadmill walk · 5 min · easy 5 km/h',
       '90/90 breathing · 5 slow breaths',
       'Bodyweight squats · 2 × 10 · feet straight, knees over toes',
       'Glute bridges · 2 × 15 · 1-sec pause at top',
@@ -135,7 +135,7 @@ const DAYS = {
         { name: 'Cable Kickback', scheme: '2×15 each leg', tag: '✅', note: 'Standing, slow, squeeze the glute.' },
       ] },
     ],
-    cardio: 'Incline walk · 20–25 min · 8% incline · 5 km/h — strong heart, happy legs',
+    cardio: 'Incline walk · 20–25 min · 8% incline · 5 km/h — strong heart, happy legs',
   },
 
   2: {

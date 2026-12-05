@@ -706,7 +706,7 @@ function exRowHTML(e, i, day) {
     const on = (current.ramp[e.name] || [])[r];
     return `
       <div class="ramp-row ${on ? 'done' : ''}">
-        <button class="check mini-check" data-action="toggle-ramp" data-name="${esc(e.name)}" data-i="${r}">${on ? '✓' : ''}</button>
+        <button class="check mini-check" data-action="toggle-ramp" data-name="${esc(e.name)}" data-i="${r}" aria-label="Warm-up set ${r + 1} done">${on ? '✓' : ''}</button>
         <span class="ramp-label" data-r="${r}">${esc(rampLabelText(r, rw))}</span>
       </div>`;
   }).join('') + `<div class="ramp-note">These two don't count — they just switch the muscle on. Your real sets start below 👇</div>` : '';
@@ -717,9 +717,9 @@ function exRowHTML(e, i, day) {
     return `
       <div class="set-row ${s.done ? 'done' : ''} ${bw ? 'bw' : ''}">
         <span class="set-no">Set ${si + 1}</span>
-        ${bw ? '' : `<input class="mini" inputmode="decimal" placeholder="${pw ? esc(pw) : 'kg'}" value="${esc(s.w)}" data-action="set-field" data-field="w" data-i="${i}" data-s="${si}"><span class="setx">×</span>`}
-        <input class="mini" inputmode="text" placeholder="${pr ? esc(pr) : unit}" value="${esc(s.r)}" data-action="set-field" data-field="r" data-i="${i}" data-s="${si}">
-        <button class="check" data-action="toggle-set" data-i="${i}" data-s="${si}" aria-label="Set done">${s.done ? '✓' : ''}</button>
+        ${bw ? '' : `<input class="mini" inputmode="decimal" placeholder="${pw ? esc(pw) : 'kg'}" value="${esc(s.w)}" data-action="set-field" data-field="w" data-i="${i}" data-s="${si}" aria-label="Set ${si + 1} kg"><span class="setx">×</span>`}
+        <input class="mini" inputmode="text" placeholder="${pr ? esc(pr) : unit}" value="${esc(s.r)}" data-action="set-field" data-field="r" data-i="${i}" data-s="${si}" aria-label="Set ${si + 1} ${esc(unit)}">
+        <button class="check" data-action="toggle-set" data-i="${i}" data-s="${si}" aria-label="Set ${si + 1} done">${s.done ? '✓' : ''}</button>
       </div>`;
   }).join('');
   return `
@@ -1169,8 +1169,8 @@ function renderToday() {
   // She can pick any workout, any time, period or not. The app suggests; she decides.
   const pickerHTML = `
       <div class="session-pick">
-        <label>Choose any workout — your call 💗</label>
-        <select data-action="set-day" class="select">
+        <label for="day-pick">Choose any workout — your call 💗</label>
+        <select id="day-pick" data-action="set-day" class="select">
           ${[1, 2, 3, 4].map(d => `<option value="${d}" ${day === d ? 'selected' : ''}>Day ${d} · ${DAY_TITLES[d]}</option>`).join('')}
           <option value="gentle-A" ${day === 'gentle-A' ? 'selected' : ''}>Gentle Session A · short & sweet</option>
           <option value="gentle-B" ${day === 'gentle-B' ? 'selected' : ''}>Gentle Session B · short & sweet</option>
