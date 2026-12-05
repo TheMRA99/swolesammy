@@ -597,14 +597,16 @@ details.card[open] > summary { margin-bottom: 12px; }
   18% { opacity: 1; }
   100% { opacity: 0; transform: translateY(-110px) scale(1.25) rotate(var(--rot, 10deg)); }
 }
-#rest-pill {
-  position: fixed; left: 50%; transform: translateX(-50%);
-  bottom: calc(86px + env(safe-area-inset-bottom));
+#rest-pill { /* small top-left chip: out of the thumb zone, never over the set ticks */
+  position: fixed; top: calc(10px + env(safe-area-inset-top)); left: max(12px, calc(50% - 228px));
+  display: inline-flex; align-items: center; gap: 6px;
   background: var(--rose); color: var(--on-pop); border: none; cursor: pointer;
-  font-family: var(--font-body); font-weight: 800; font-size: 13.5px;
-  padding: 11px 18px; border-radius: 999px; box-shadow: var(--shadow);
+  font-family: var(--font-body); font-weight: 800; font-size: 13px; font-variant-numeric: tabular-nums;
+  padding: 7px 11px; border-radius: 999px; box-shadow: var(--shadow);
   z-index: 60; white-space: nowrap;
 }
+#rest-pill .x { opacity: .7; font-size: 10px; }
+#rest-pill::before { content: ''; position: absolute; left: 50%; top: 50%; width: max(100%, 44px); height: max(100%, 44px); transform: translate(-50%, -50%); }
 
 /* ---------- cycle tab ---------- */
 .ring-card { text-align: center; padding: 22px 18px; }

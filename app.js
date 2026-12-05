@@ -1167,7 +1167,7 @@ function renderToday() {
     parts.push(`<div class="phase-note"><span>🌱</span><span><b>Easing back in.</b> Go about 20% lighter than your old numbers — strength comes back fast, and it comes back happier.</span></div>`);
   }
   // DOMS onboarding (first ~2 weeks of training)
-  const sCount = sessionDates().length;
+  const sCount = sessionDates().filter(d => d < viewDate).length; // earlier days only, so the note never pops in or out mid-session and shoves the sets
   if (isToday && sCount >= 1 && sCount <= 6 && typeof day === 'number') {
     parts.push(`<div class="phase-note"><span>🫶</span><span><b>New-muscle soreness is normal</b> — it peaks a day or two after and fades. Mildly sore: train, movement helps. Can't-sit-down sore: extra rest day + a little lighter next time.</span></div>`);
   }
@@ -2291,8 +2291,10 @@ function startRest(sec) {
     document.body.appendChild(pill);
   }
   const tick = () => {
-    if (left <= 0) { clearInterval(restInterval); pill.textContent = 'Go when ready 💪'; setTimeout(() => pill.remove(), 2500); return; }
-    pill.textContent = `Rest · ${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')} — tap to skip`;
+    if (left <= 0) { clearInterval(restInterval); pill.textContent = 'Go 💪'; pill.setAttribute('aria-label', 'Rest over, go when ready'); setTimeout(() => pill.remove(), 2500); return; }
+    const t = `${Math.floor(left / 60)}:${String(left % 60).padStart(2, '0')}`;
+    pill.innerHTML = `⏱ ${t} <span class="x" aria-hidden="true">✕</span>`;
+    pill.setAttribute('aria-label', `Rest ${t}, tap to skip`);
     left--;
   };
   tick();
