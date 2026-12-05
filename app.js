@@ -40,6 +40,8 @@ let activeTab = 'today';
 let calCursor = monthKey(todayISO());
 let chartExercise = null;
 let currentQuote = null;
+const openDone = new Set(); // finished exercises reopened on screen (view only, never saved)
+let justDone = null;        // the exercise just finished: stays open a beat so the last tick lands
 
 function load() {
   try {
@@ -697,6 +699,9 @@ function exRowHTML(e, i, day) {
   // progesterone-course days, after the evening tablet, or in the softer weeks
   const owned = ownedLastTime(e.name, e.scheme, viewDate) && !(meta && meta.tag === 'core') && !bw && goHeavierOk(viewDate) && !gentleMode(viewDate);
   const hasCues = meta && (meta.cues || meta.note || meta.rest || meta.avoid);
+  const doneKey = viewDate + '|' + e.name;
+  const collapsed = e.done && !openDone.has(doneKey) && justDone !== doneKey;
+  const best = e.weight ? ` · ${esc(e.weight)} kg${e.reps ? ' × ' + esc(e.reps) : ''}` : (e.reps ? ` · ${esc(e.reps)} ${unit}` : '');
   // Don't offer an alternative that's already in today's session (same name → broken logging).
   const sessionNames = new Set((current.ex || []).map(x => x.name));
   const altList = (baseMeta && baseMeta.alts || []).filter(a => !(sessionNames.has(a.name) && a.name !== e.name));
@@ -723,13 +728,14 @@ function exRowHTML(e, i, day) {
       </div>`;
   }).join('');
   return `
-    <div class="ex-row ${e.done ? 'done' : ''}">
+    <div class="ex-row ${e.done ? 'done' : ''} ${collapsed ? 'collapsed' : ''}">
       ${rampRows}
       <div class="top">
-        <div class="ex-main" ${hasCues ? `data-action="toggle-cues"` : ''}>
+        <div class="ex-main" ${collapsed ? `data-action="open-done" data-key="${esc(doneKey)}" role="button" aria-expanded="false"` : hasCues ? `data-action="toggle-cues"` : ''}>
           <div class="ex-name">${esc(e.name)}${hasCues ? ' <span class="info-dot">ⓘ</span>' : ''}</div>
           <div class="ex-scheme">${esc(e.scheme)}${meta && meta.rest ? ` · rest ${esc(meta.rest)}` : ''}</div>
           ${lastTxt ? `<div class="ex-last">${lastTxt}</div>` : ''}
+          ${collapsed ? `<div class="ex-done-sum">✓ All ${(e.sets || []).length} sets done${best} · tap to open</div>` : ''}
           ${owned ? `<div class="nudge">🔥 Owned last time — add 1–2 reps <b>or</b> 2.5 kg. One, not both.</div>` : ''}
         </div>
         ${hasAlts ? `<button class="swap-btn" data-action="toggle-swaps" title="Swap — for variety, or if a machine's taken / you can't set it up" aria-label="Swap exercise">⇄</button>` : ''}
@@ -737,6 +743,7 @@ function exRowHTML(e, i, day) {
       <div class="set-list">
         ${setRows}
         ${(e.sets || []).length > 1 ? `<button class="copy-sets" data-action="copy-sets" data-i="${i}">↓ copy set 1 to all</button>` : ''}
+        ${e.done ? `<button class="copy-sets" data-action="close-done" data-key="${esc(doneKey)}">▴ Tuck it away</button>` : ''}
       </div>
       ${hasCues ? `
       <div class="ex-cues">
@@ -2343,6 +2350,15 @@ document.addEventListener('click', e => {
     s.done = !s.done;
     syncEx(current.ex[i]);
     commit();
+    if (current.ex[i].done) { // all sets ticked: fold it to one line after a beat
+      const key = viewDate + '|' + current.ex[i].name;
+      openDone.delete(key); justDone = key;
+      setTimeout(() => {
+        if (justDone !== key) return;
+        justDone = null;
+        if (!/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement && document.activeElement.tagName)) renderToday(); // never yank the keyboard
+      }, 700);
+    }
     if (s.done) {
       const meta = exMeta(current.day, current.ex[i].name);
       const rest = meta && meta.rest ? parseInt(meta.rest, 10) : 60;
@@ -2361,6 +2377,8 @@ document.addEventListener('click', e => {
     commit(); renderToday();
   }
   else if (a === 'toggle-cardio') { current.cardioDone = !current.cardioDone; if (current.cardioDone) current.cardioSkipped = false; commit(); renderToday(); }
+  else if (a === 'open-done') { openDone.add(t.dataset.key); renderToday(); }
+  else if (a === 'close-done') { openDone.delete(t.dataset.key); renderToday(); }
   else if (a === 'toggle-cues') { t.closest('.ex-row').classList.toggle('show-cues'); }
   else if (a === 'toggle-swaps') { t.closest('.ex-row').classList.toggle('show-swaps'); }
   else if (a === 'pain-swap') {

@@ -941,3 +941,10 @@ details.card > summary::before, .care-guide summary::before {
   html { scroll-behavior: auto; }
   * { transition: none !important; }
 }
+
+/* finished exercises fold to one line; tap to reopen */
+.ex-row.collapsed .ex-scheme, .ex-row.collapsed .ex-last, .ex-row.collapsed .nudge, .ex-row.collapsed .swap-btn,
+.ex-row.collapsed .set-list, .ex-row.collapsed .ramp-row, .ex-row.collapsed .ramp-note,
+.ex-row.collapsed .ex-cues, .ex-row.collapsed .ex-swaps { display: none; }
+.ex-row.collapsed .ex-main { cursor: pointer; }
+.ex-done-sum { color: var(--done-text); font-size: 12px; font-weight: 800; margin-top: 2px; }

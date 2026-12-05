@@ -1,5 +1,5 @@
 /* SwoleSammy — offline cache */
-const CACHE = 'swolesammy-v53';
+const CACHE = 'swolesammy-v54';
 const FONT_CACHE = 'swolesammy-fonts-v1';
 const ASSETS = [
   './',
