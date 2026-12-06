@@ -2692,6 +2692,11 @@ if (!state.appOpenDates.includes(todayISO())) {
 }
 currentQuote = dailyContent();
 render();
+// reopened mid-session (phones often reload the app after a lock): land on the next exercise, not the top
+if (activeTab === 'today' && viewDate === todayISO() && (current.ex || []).some(e => (e.sets || []).some(s => s.done))) {
+  const next = [...document.querySelectorAll('.ex-row:not(.done)')].find(r => r.querySelector('[data-action="toggle-set"]'));
+  if (next) { history.scrollRestoration = 'manual'; next.scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -12, behavior: 'instant' }); }
+}
 const splash = $('#splash');
 if (splash) { splash.classList.add('bye'); setTimeout(() => splash.remove(), 600); }
 if ('serviceWorker' in navigator) {

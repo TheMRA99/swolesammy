@@ -191,11 +191,11 @@ body[data-tab="settings"] #tab-settings { display: block; }
 .day-hero .micro { font-weight: 900; font-size: 11px; letter-spacing: .24em; text-transform: uppercase; color: var(--muted); margin-bottom: 4px; }
 .day-hero .big {
   font-family: var(--font-block);
-  font-size: clamp(56px, 17.5vw, 76px);
+  font-size: clamp(40px, 12.5vw, 52px); /* one line: still loud, but the workout starts higher up */
   line-height: .9; letter-spacing: .005em; color: var(--text); text-transform: uppercase;
 }
 .day-hero .big span {
-  display: block;
+  display: inline; margin-left: .2em;
   background: linear-gradient(100deg, var(--coral) 0%, var(--rose) 42%, var(--rose-deep) 100%);
   -webkit-background-clip: text; background-clip: text;
   color: transparent; -webkit-text-fill-color: transparent;
