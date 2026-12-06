@@ -130,8 +130,8 @@ body[data-tab="settings"] #tab-settings { display: block; }
 /* ---------- hero ---------- */
 .hero {
   position: relative; overflow: hidden;
-  border-radius: 28px;
-  padding: 22px 20px 20px;
+  border-radius: 24px;
+  padding: 16px 18px 14px;
   background:
     radial-gradient(135% 130% at 0% 0%, color-mix(in srgb, var(--rose) 18%, transparent), transparent 52%),
     linear-gradient(135deg, var(--hero-a) 0%, var(--hero-b) 52%, var(--hero-c) 100%);
@@ -150,27 +150,27 @@ body[data-tab="settings"] #tab-settings { display: block; }
 }
 .hero .brand, .hero h1, .hero .date { position: relative; z-index: 1; }
 .hero .brand { font-weight: 900; font-size: 12px; letter-spacing: .22em; text-transform: uppercase; color: var(--rose-deep); opacity: .9; }
-.hero h1 { font-family: var(--font-display); font-weight: 700; font-size: 34px; margin: 4px 0 2px; letter-spacing: -.015em; }
-.hero .date { color: var(--hero-text); font-size: 14px; font-weight: 700; }
+.hero h1 { font-family: var(--font-display); font-weight: 700; font-size: 28px; margin: 2px 0 0; letter-spacing: -.015em; }
+.hero .date { color: var(--hero-text); font-size: 13px; font-weight: 700; }
 
 .cycle-chip {
   position: relative; z-index: 1;
-  margin-top: 16px; width: 100%; text-align: left; cursor: pointer; border: none; font-family: inherit;
+  margin-top: 12px; width: 100%; text-align: left; cursor: pointer; border: none; font-family: inherit;
   display: flex; align-items: center; gap: 12px;
   background: var(--hero-chip);
   backdrop-filter: blur(6px);
-  border-radius: 18px; padding: 12px 14px;
+  border-radius: 16px; padding: 9px 12px;
   box-shadow: var(--shadow-sm);
   color: var(--text);
 }
 .cycle-chip .emo {
-  width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; font-size: 21px; flex: none;
+  width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font-size: 18px; flex: none;
   background: linear-gradient(135deg, color-mix(in srgb, var(--phase) 38%, var(--surface)), color-mix(in srgb, var(--phase) 14%, var(--surface)));
 }
 .cycle-chip .t { flex: 1; min-width: 0; }
-.cycle-chip .t b { font-size: 15px; display: block; }
-.cycle-chip .t span { font-size: 12.5px; color: var(--muted); font-weight: 700; }
-.cycle-chip .bar { height: 5px; border-radius: 99px; background: color-mix(in srgb, var(--text) 12%, transparent); margin-top: 7px; overflow: hidden; }
+.cycle-chip .t b { font-size: 14px; display: block; }
+.cycle-chip .t span { font-size: 12px; color: var(--muted); font-weight: 700; }
+.cycle-chip .bar { height: 4px; border-radius: 99px; background: color-mix(in srgb, var(--text) 12%, transparent); margin-top: 5px; overflow: hidden; }
 .cycle-chip .bar i { display: block; height: 100%; border-radius: 99px; background: linear-gradient(90deg, var(--phase), color-mix(in srgb, var(--phase) 52%, #fff)); }
 .cycle-chip .arrow { color: var(--rose-deep); font-size: 18px; font-weight: 800; }
 
@@ -209,16 +209,16 @@ body[data-tab="settings"] #tab-settings { display: block; }
 .quote {
   display: flex; gap: 12px; align-items: flex-start;
   background: var(--surface);
-  border-radius: var(--r-lg); padding: 16px 16px 14px;
+  border-radius: var(--r-lg); padding: 12px 14px 11px;
   box-shadow: var(--shadow-sm);
-  margin-bottom: 14px;
+  margin-bottom: 12px;
   border: 1px solid var(--card-border);
 }
-.quote .mark { font-family: var(--font-display); font-weight: 600; font-size: 40px; line-height: .62; color: color-mix(in srgb, var(--rose) 55%, transparent); margin-top: 6px; }
+.quote .mark { font-family: var(--font-display); font-weight: 600; font-size: 30px; line-height: .62; color: color-mix(in srgb, var(--rose) 55%, transparent); margin-top: 6px; }
 .quote .q-text { flex: 1; }
-.quote .q-text p { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 17.5px; line-height: 1.5; letter-spacing: -.01em; }
-.quote.poem .q-text p { white-space: pre-line; font-size: 16px; line-height: 1.55; }
-.quote .sig { display: block; margin-top: 6px; font-family: var(--font-script); font-weight: 700; font-size: 20px; color: var(--rose-deep); }
+.quote .q-text p { margin: 0; font-family: var(--font-display); font-style: italic; font-weight: 500; font-size: 15px; line-height: 1.45; letter-spacing: -.01em; }
+.quote.poem .q-text p { white-space: pre-line; font-size: 14px; line-height: 1.5; }
+.quote .sig { display: block; margin-top: 4px; font-family: var(--font-script); font-weight: 700; font-size: 17px; color: var(--rose-deep); }
 .quote.from-him { border: 1.5px solid color-mix(in srgb, var(--rose) 45%, transparent); background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--rose) 7%, var(--surface))); }
 .quote.quran { border: 1.5px solid color-mix(in srgb, var(--rose-deep) 32%, transparent); background: linear-gradient(135deg, var(--surface), color-mix(in srgb, var(--rose-deep) 6%, var(--surface))); }
 .quote.quran .mark { color: color-mix(in srgb, var(--rose-deep) 78%, var(--text)); font-size: 24px; }
