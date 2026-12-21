@@ -572,6 +572,35 @@ function allContent() {
   return CONTENT.concat(custom);
 }
 
+/* ---------- seasonal dress-up ----------
+   1–27 Dec and 1 Jan, every year, by the phone's own date. Pure decoration: nothing is saved. */
+function season(iso = todayISO()) {
+  const md = iso.slice(5);
+  return md >= '12-01' && md <= '12-27' ? 'xmas' : md === '01-01' ? 'newyear' : '';
+}
+function seasonLine(iso) {
+  if (season(iso) === 'newyear') return 'Happy New Year, Jaan ✨';
+  const n = daysBetween(iso, iso.slice(0, 4) + '-12-25');
+  return n > 1 ? `${n} sleeps to Xmas 🎁` : n === 1 ? 'Christmas Eve 🎁' : n === 0 ? 'Merry Christmas, Jaan 🎁' : 'Still feeling festive ❄️';
+}
+function seasonArt(iso) {
+  if (season(iso) === 'newyear') {
+    const burst = (x, y, r, c) => `<g class="fw" style="color:var(${c});transform-origin:${x}px ${y}px">${Array.from({ length: 12 }, (_, i) => {
+      const a = i * Math.PI / 6, k = i % 2 ? .72 : 1, at = d => `${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}`;
+      return `<path d="M${at(r * .38)}L${at(r * k)}"/>`;
+    }).join('')}</g>`;
+    return `<svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">${burst(30, 36, 19, '--s-gold')}${burst(100, 26, 22, '--rose')}${burst(64, 22, 14, '--s-lilac')}<text x="126" y="68" text-anchor="end">${iso.slice(0, 4)}</text></svg>`;
+  }
+  const bulbs = ['--rose', '--s-pearl', '--s-gold', '--s-garnet', '--s-lilac'];
+  const lights = Array.from({ length: 16 }, (_, i) => `<g class="bulb" style="color:var(${bulbs[i % 5]})"><circle cx="${15 + i * 30}" cy="16" r="9" opacity=".2"/><rect x="${13.4 + i * 30}" y="9" width="3.2" height="3.6" rx="1"/><ellipse cx="${15 + i * 30}" cy="16.4" rx="3.1" ry="4.4"/></g>`).join('');
+  return `<svg class="s-lights" width="480" height="30" aria-hidden="true"><path class="wire" d="M0 3${' q30 14 60 0'.repeat(8)}"/>${lights}</svg>
+    <svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">
+      <g class="orn"><path class="wire" d="M30 0V34"/><circle cx="30" cy="48" r="12" fill="var(--s-garnet)"/><path d="M18.6 45q11.4 6 22.8 0M18.6 51q11.4 6 22.8 0" stroke="var(--s-pearl)" stroke-width="1.4" fill="none" opacity=".75"/><rect x="27" y="33" width="6" height="4.4" rx="1.2" fill="var(--s-gold)"/><ellipse cx="25.6" cy="42.6" rx="2.6" ry="1.7" fill="#fff" opacity=".5" transform="rotate(-35 25.6 42.6)"/></g>
+      <g class="orn"><path class="wire" d="M70 0V50"/><path d="M70 82C53 71 56 57 63 57c4 0 6.300 2.600 7 5 .7-2.400 3-5 7-5 7 0 10 14-7 25z" fill="var(--rose)"/><rect x="67" y="51" width="6" height="8" rx="1.2" fill="var(--s-gold)"/><ellipse cx="62.6" cy="63" rx="1.6" ry="2.800" fill="#fff" opacity=".5" transform="rotate(25 62.6 63)"/></g>
+      <g class="orn"><path class="wire" d="M108 0V26"/><path d="M108 24l3.900 8.200 9 1.200-6.600 6.200 1.700 8.900-8-4.400-8 4.400 1.700-8.900-6.600-6.200 9-1.200z" fill="var(--s-gold)"/></g>
+    </svg>`;
+}
+
 /* ---------- birthday mode ----------
    Festive window: 7 days before through 6 days after her birthday (MM-DD, set in code).
    Drives the hero countdown, a dedicated content pool, and confetti.
@@ -663,6 +692,7 @@ function render() {
   document.body.dataset.tab = activeTab;
   const info = cycleInfo(activeTab === 'today' ? viewDate : todayISO());
   document.body.dataset.phase = info ? PHASES[info.week].key : '';
+  document.documentElement.dataset.season = season();
   if (activeTab === 'today') renderToday();
   if (activeTab === 'cycle') renderCycle();
   if (activeTab === 'progress') renderProgress();
@@ -1009,9 +1039,10 @@ function renderToday() {
   parts.push(`
     <div class="${heroClass}">
       ${bd && bd.inWindow ? '<div class="confetti" aria-hidden="true"></div>' : ''}
+      ${isToday && season() ? seasonArt(viewDate) : ''}
       <div class="brand">SwoleSammy</div>
       <h1>${heroTitle}</h1>
-      <div class="date">${isToday ? esc(prettyDate(viewDate)) : 'Viewing another day'}</div>
+      <div class="date">${isToday ? esc(prettyDate(viewDate)) + (season() ? ' · ' + seasonLine(viewDate) : '') : 'Viewing another day'}</div>
       ${bdayCountdown}
       ${chipFinal}
     </div>`);
