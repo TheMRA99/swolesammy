@@ -584,7 +584,7 @@ function festival(iso = todayISO()) {
   const y = iso.slice(0, 4);
   for (const [key, day, before, after] of [['newyear', y + '-01-01', 0, 2], ['national', y + '-08-09', 2, 0], ['xmas', y + '-12-25', 24, 2], ...FESTIVALS]) {
     const n = daysBetween(iso, day);
-    if (n <= before && -n <= after) return { key, n };
+    if (n <= before && -n <= after) return { key, n, last: -n === after };
   }
   return null;
 }
@@ -593,10 +593,22 @@ function seasonLine(iso) {
   const f = festival(iso);
   if (!f) return '';
   const { key, n } = f, hi = FEST_HI[key], e = hi.split(' ').pop();
+  if (key === 'ramadan') return ramadanNote(1 - n, f.last).join(' ');
   if (n > 1) return `${n} sleeps to ${FEST_NAME[key]} ${e}`;
   if (n === 1) return `${key === 'xmas' ? 'Christmas Eve' : FEST_NAME[key] + ' tomorrow'} ${e}`;
   return key === 'xmas' && n < 0 ? 'Still feeling festive ❄️' : hi;
 }
+// Ramadan day d (1–30). Each night starts at the previous day's maghrib, so the odd nights 21–29 of the last ten begin on days 20–28.
+function ramadanNote(d, last) {
+  if (last) return ['Hari Raya tomorrow', '✨'];
+  if (d === 1) return ['Ramadan Mubarak', '🌙'];
+  if (d === 17) return ['Nuzul Al-Quran', '🤲'];
+  if (d === 20) return ['Last 10 nights begin', '🤲'];
+  if (d > 20 && d % 2 === 0) return ['Seek Laylatul Qadr tonight', '🤲'];
+  return [d > 20 ? `Day ${d} · last 10 nights` : `Ramadan, day ${d}`, '🌙'];
+}
+// the picture: from day 20 the Ramadan sky gets pelita lamps for the last ten nights
+const artKey = f => !f ? '' : f.key === 'ramadan' && f.n <= -19 ? 'ramadan10' : f.key;
 // Hero picture for every festival but Christmas: one 132×92 drawing, coloured only through the --s-* tokens
 function festArt(key, year) {
   const P = (n, f, sep = '') => Array.from({ length: n }, (_, i) => f(i)).join(sep);
@@ -617,6 +629,7 @@ function festArt(key, year) {
     national: burst(28, 32, 18, '--s-garnet') + burst(98, 24, 22, '--s-pearl') + burst(62, 20, 13, '--s-rose') + text('SG' + (year - 1965)),
     cny: lantern(26, 6, '--s-garnet') + fu(66, 14) + lantern(106, 2, '--s-rose'),
     ramadan: moon(46, 40, 24, '--s-gold') + star(76, 22, 6, '--s-pearl') + star(104, 46, 4, '--s-gold') + star(118, 16, 5, '--s-pearl') + star(88, 72, 3, '--s-pearl'),
+    ramadan10: moon(38, 30, 18, '--s-gold') + star(66, 14, 5, '--s-pearl') + star(96, 26, 4, '--s-gold') + star(120, 10, 4, '--s-pearl') + diya(66, 67) + diya(92, 67) + diya(118, 67),
     raya, haji: raya,
     vesak: `<circle cx="104" cy="24" r="17" fill="var(--s-pearl)" opacity=".14"/><circle cx="104" cy="24" r="10" fill="var(--s-pearl)"/>` + lotus(58, 74, 1.1) + lotus(98, 76, .65),
     deepavali: `<g transform="translate(66 24)">${P(8, i => `<ellipse transform="rotate(${i * 45})" cy="-11" rx="4.5" ry="7.7" fill="var(${i % 2 ? '--s-lilac' : '--s-rose'})"/>`)}<circle r="5" fill="var(--s-gold)"/></g>` + diya(28, 64) + diya(66, 67) + diya(104, 64),
@@ -626,7 +639,7 @@ function festArt(key, year) {
 }
 function seasonArt(iso) {
   const k = season(iso);
-  if (k !== 'xmas') return `<svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">${festArt(k, +iso.slice(0, 4))}</svg>`;
+  if (k !== 'xmas') return `<svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">${festArt(artKey(festival(iso)), +iso.slice(0, 4))}</svg>`;
   const bulbs = ['--rose', '--s-pearl', '--s-gold', '--s-garnet', '--s-lilac'];
   const lights = Array.from({ length: 16 }, (_, i) => `<g class="bulb" style="color:var(${bulbs[i % 5]})"><circle cx="${15 + i * 30}" cy="16" r="9" opacity=".2"/><rect x="${13.4 + i * 30}" y="9" width="3.2" height="3.6" rx="1"/><ellipse cx="${15 + i * 30}" cy="16.4" rx="3.1" ry="4.4"/></g>`).join('');
   return `<svg class="s-lights" width="480" height="30" aria-hidden="true"><path class="wire" d="M0 3${' q30 14 60 0'.repeat(8)}"/>${lights}</svg>
@@ -1079,7 +1092,7 @@ function renderToday() {
       ${isToday && season() ? seasonArt(viewDate) : ''}
       <div class="brand">SwoleSammy</div>
       <h1>${heroTitle}</h1>
-      <div class="date">${isToday ? esc(prettyDate(viewDate)) + (season() ? ' · ' + seasonLine(viewDate) : '') : 'Viewing another day'}</div>
+      <div class="date">${isToday ? esc(prettyDate(viewDate)) + (season() ? ' · ' + seasonLine(viewDate).replace(/ /g, '\u00a0') : '') : 'Viewing another day'}</div>
       ${bdayCountdown}
       ${chipFinal}
     </div>`);
