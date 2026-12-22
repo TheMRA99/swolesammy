@@ -573,10 +573,10 @@ function allContent() {
 }
 
 /* ---------- seasonal dress-up ----------
-   1–27 Dec and 1 Jan, every year, by the phone's own date. Pure decoration: nothing is saved. */
+   1–27 Dec and 1–3 Jan, every year, by the phone's own date. Pure decoration: nothing is saved. */
 function season(iso = todayISO()) {
   const md = iso.slice(5);
-  return md >= '12-01' && md <= '12-27' ? 'xmas' : md === '01-01' ? 'newyear' : '';
+  return md >= '12-01' && md <= '12-27' ? 'xmas' : md >= '01-01' && md <= '01-03' ? 'newyear' : '';
 }
 function seasonLine(iso) {
   if (season(iso) === 'newyear') return 'Happy New Year, Jaan ✨';
@@ -1057,6 +1057,19 @@ function renderToday() {
         <p>No workout pressure, no RIR targets, no streaks to chase — today is pure celebration. Pick anything from the menu if you want to move, or pick nothing at all. The app, the weights, and I will all be right here tomorrow.</p>
         <p>You deserve <b>cake, nap, kindness, and whatever makes you smile</b> — in any order, as many times as you like. 💐</p>
         <span class="sig">— Jaan(War) 🐯💌</span>
+      </div>`);
+  }
+
+  // New Year letter, 1–3 Jan 2027, until it's tucked away
+  if (isToday && viewDate <= '2027-01-03' && viewDate >= '2027-01-01' && state.nyWish !== '2027') {
+    parts.push(`
+      <div class="card birthday-card ny-card">
+        <div class="bday-emoji">🎆💕✨</div>
+        <h2>Happy New Year, Jaan</h2>
+        <p>2026 was my favourite year so far, because it had you in it. Thank you for every laugh, every hug, and every time you showed up for yourself, even on the hard days. I'm so proud of you.</p>
+        <p>Here's to <b>2027: more adventures, more laughs, more us</b>. I love you. 💕</p>
+        <span class="sig">— Jaan(War) 🐯💌</span>
+        <button class="primary" data-action="ny-wish">Love you too 💕</button>
       </div>`);
   }
 
@@ -2410,6 +2423,7 @@ document.addEventListener('click', e => {
     commit(); renderToday();
   }
   else if (a === 'toggle-cardio') { current.cardioDone = !current.cardioDone; if (current.cardioDone) current.cardioSkipped = false; commit(); renderToday(); }
+  else if (a === 'ny-wish') { burstHearts(t); state.nyWish = '2027'; save(); setTimeout(renderToday, 900); }
   else if (a === 'open-done') { openDone.add(t.dataset.key); renderToday(); }
   else if (a === 'close-done') { openDone.delete(t.dataset.key); renderToday(); }
   else if (a === 'toggle-cues') { t.closest('.ex-row').classList.toggle('show-cues'); }
@@ -2728,6 +2742,9 @@ if (activeTab === 'today' && viewDate === todayISO() && (current.ex || []).some(
   const next = [...document.querySelectorAll('.ex-row:not(.done)')].find(r => r.querySelector('[data-action="toggle-set"]'));
   if (next) { history.scrollRestoration = 'manual'; next.scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -12, behavior: 'instant' }); }
 }
+// open on New Year's Eve: the wish lands at 00:00:01 without a reload
+const nyIn = new Date(2027, 0, 1, 0, 0, 1) - Date.now();
+if (nyIn > 0 && nyIn < 864e5) setTimeout(() => { if (viewDate < todayISO()) viewDate = todayISO(); currentQuote = dailyContent(); render(); const c = $('.ny-card'); if (c) burstHearts(c); }, nyIn);
 const splash = $('#splash');
 if (splash) { splash.classList.add('bye'); setTimeout(() => splash.remove(), 600); }
 if ('serviceWorker' in navigator) {

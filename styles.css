@@ -282,6 +282,7 @@ body[data-tab="settings"] #tab-settings { display: block; }
 .birthday-card h2 { font-family: var(--font-display); font-weight: 700; color: var(--rose-deep); font-size: 24px; letter-spacing: -.015em; }
 .birthday-card p { font-size: 14.5px; line-height: 1.55; font-weight: 500; margin: 10px 0; color: var(--text); }
 .birthday-card p b { color: var(--rose-deep); font-weight: 800; }
+.ny-card .primary { margin-top: 14px; }
 .birthday-card .sig { display: block; margin-top: 10px; font-family: var(--font-script); font-weight: 700; font-size: 22px; color: var(--rose-deep); }
 
 /* ---------- Return Mode (council v2, Nov 2026) ----------
