@@ -1013,7 +1013,6 @@ html[data-season] .hero { box-shadow: var(--shadow), 0 0 34px -10px color-mix(in
 .fest-show { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; animation: s-fade 7.8s ease-in forwards; }
 .hero:has(.fest-hi) .s-art { opacity: .4; }
 .hero h1 .fest-hi { white-space: normal; }
-.fest-show .fw { stroke-width: 2.6; animation: s-burst 1.6s ease-out both; }
 .rise { animation: s-rise 5s ease-out both; }
 @keyframes s-rise { to { transform: translateY(calc(-100vh - 80px)); } }
 @keyframes s-fade { 80% { opacity: 1; } to { opacity: 0; } }
@@ -1032,15 +1031,30 @@ html[data-season] .hero { box-shadow: var(--shadow), 0 0 34px -10px color-mix(in
 .fest-sky.still i svg { animation: none; }
 @keyframes s-drop { to { transform: translateY(calc(100vh + 56px)) rotate(220deg); } }
 @keyframes s-up { to { transform: translateY(calc(-100vh - 56px)) rotate(-160deg); } }
-@keyframes s-sway { from { transform: translateX(-12px) rotate(-18deg); } to { transform: translateX(12px) rotate(18deg); } }
+@keyframes s-sway { from { transform: translateX(-12px) rotate(-18deg) rotateY(0deg); } to { transform: translateX(12px) rotate(18deg) rotateY(160deg); } }
 /* main-day show: rocket trails, confetti and the greeting */
 .fest-show .trail { fill: none; stroke: currentColor; stroke-width: 2.4; stroke-linecap: round; stroke-dasharray: 34 99999; animation: s-climb .6s ease-in both; }
 @keyframes s-climb { from { stroke-dashoffset: 34px; } 85% { opacity: 1; } to { stroke-dashoffset: calc(-1 * var(--len)); opacity: 0; } }
-.fest-show .conf { transform-box: fill-box; transform-origin: center; animation: s-conf 3s linear both; }
+.fest-show .conf { transform-box: fill-box; transform-origin: center; animation: s-conf 3s linear both, s-flip .5s ease-in-out infinite alternate; }
 @keyframes s-conf { to { transform: translate(var(--dx), calc(100vh + 40px)) rotate(540deg); } }
-.fest-hello { font-family: var(--font-display, 'Bricolage Grotesque'), serif; font-weight: 700; fill: var(--s-gold); stroke: rgba(0, 0, 0, .45); stroke-width: 5px; paint-order: stroke; transform-box: fill-box; transform-origin: center; animation: s-hello 6.6s ease-out both; }
+.fest-hello { font-family: var(--font-display, 'Bricolage Grotesque'), serif; font-weight: 700; fill: url(#fg-metal) var(--s-gold); filter: drop-shadow(0 0 12px color-mix(in srgb, var(--s-gold) 50%, transparent)); stroke: rgba(0, 0, 0, .45); stroke-width: 5px; paint-order: stroke; transform-box: fill-box; transform-origin: center; animation: s-hello 6.6s ease-out both; }
 @keyframes s-hello { 0% { opacity: 0; transform: scale(.5); } 12% { opacity: 1; transform: scale(1.08); } 20% { transform: scale(1); } 82% { opacity: 1; } 100% { opacity: 0; } }
 /* the main-day greeting shimmers */
 .fest-hi { white-space: nowrap; background: linear-gradient(100deg, var(--s-gold) 20%, var(--s-pearl) 45%, var(--s-gold) 70%) 0 0 / 250% 100%; -webkit-background-clip: text; background-clip: text; color: transparent; -webkit-text-fill-color: transparent; animation: s-shine 4s linear infinite; }
 @keyframes s-shine { to { background-position: -250% 0; } }
 @media (prefers-reduced-motion: reduce) { .fest-sky { display: none; } .fest-hi { animation: none; } }
+/* grander kit: lit gradients, glows, firework shells, depth in the drifting sky */
+.fest-defs { position: absolute; width: 0; height: 0; }
+.f-glow { animation: s-glow 3.2s ease-in-out infinite alternate; }
+@keyframes s-glow { from { opacity: .5; } }
+.f-spark { animation: s-fly 2.8s cubic-bezier(.12, .7, .3, 1) infinite, s-sag 2.8s ease-in infinite; }
+.f-flash { transform-box: fill-box; transform-origin: center; animation: s-flash 2.8s ease-out infinite; }
+.fest-show { --g: 36px; }
+.fest-show .f-spark, .fest-show .f-flash { animation-duration: 1.8s; animation-iteration-count: 1; animation-fill-mode: both; }
+@keyframes s-fly { 0% { transform: none; opacity: 0; } 3%, 55% { opacity: 1; } to { transform: translate(var(--x), var(--y)); opacity: 0; } }
+@keyframes s-sag { to { translate: 0 var(--g, 6px); } }
+@keyframes s-flash { 0% { opacity: 0; transform: scale(.3); } 6% { opacity: 1; } 35%, to { opacity: 0; transform: scale(1.4); } }
+@keyframes s-flip { to { scale: 1 .15; } }
+.fest-sky i.z0 { opacity: .3; filter: blur(.6px); }
+.fest-sky i.z2 { opacity: .75; filter: drop-shadow(0 0 5px currentColor); }
+@media (prefers-reduced-motion: reduce) { .f-glow, .f-flash { animation: none; } .f-flash { opacity: 0; } .f-spark { animation: none; transform: translate(var(--x), var(--y)); } }

@@ -154,12 +154,10 @@ const DAYS = {
       ] },
       { name: 'Seated Cable Row', scheme: '3×10', rest: '90 sec', cues: ['Flat back, proud chest', 'Pull to the lower ribs', 'Squeeze the shoulder blades', 'Slow return'], note: 'Horizontal pull — mid-back thickness and posture.', alts: [
         { name: 'Chest-Supported Row', scheme: '3×10', tag: '💗', note: 'Chest on the pad — zero lower-back load, perfect for you.' },
-        { name: 'Single-Arm Dumbbell Row', scheme: '2×10 each', tag: '💗', note: 'Already on this day — doubles as the row swap.' },
         { name: 'Inverted Row', scheme: '3×8–12', tag: '🔄', note: 'Bodyweight horizontal pull — change the angle for difficulty.' },
       ] },
-      { name: 'Single-Arm Dumbbell Row', scheme: '2×10 each', rest: '90 sec', cues: ['Hand and knee on the bench, flat back', 'Pull the dumbbell to your hip', 'No torso twisting'], note: 'Evens out left and right, and teaches a braced flat back.', alts: [
+      { name: 'Single-Arm Cable Row', scheme: '2×10 each', rest: '90 sec', cues: ['Tall chest, brace your middle', 'Pull the handle to your hip', 'No torso twisting'], note: 'Evens out left and right, with the cable guiding the path.', alts: [
         { name: 'Chest-Supported Row', scheme: '2×10', tag: '💗', note: 'Chest on an incline bench — zero lower-back load.' },
-        { name: 'Single-Arm Cable Row', scheme: '2×10 each', tag: '💗', note: 'The cable version, one side at a time.' },
       ] },
       { name: 'Face Pull', scheme: '2×15', rest: '60 sec', cues: ['Pull toward the eyes', 'Elbows high, nice and slow'], note: 'Posture gold.', alts: [
         { name: 'Band Pull-Apart', scheme: '2×20', tag: '💗', note: 'Same rear-delt job, zero equipment.' },
