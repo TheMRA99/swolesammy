@@ -245,9 +245,9 @@ function swappableExercises() {
   [1, 2, 3, 4].forEach(d => DAYS[d].ex.forEach(e => { if ((GYM_MACHINES.has(e.name) || state.unavailable[e.name]) && e.alts && e.alts.length && !seen[e.name]) { seen[e.name] = 1; out.push(e); } }));
   return out;
 }
-// Swap-tag tooltips (✅ equivalent / 🔄 variation / ⚠️ caution — spec §10)
+// Swap-tag tooltips (💗 equivalent / 🔄 variation / ⚠️ caution — spec §10)
 function tagTitle(tag, note) {
-  const m = { '✅': 'Same muscle — a true like-for-like swap.', '🔄': 'Trains it a little differently — great for variety.', '⚠️': 'Only with good, careful form.' };
+  const m = { '💗': 'Same muscle — a true like-for-like swap.', '🔄': 'Trains it a little differently — great for variety.', '⚠️': 'Only with good, careful form.' };
   return ((m[tag] ? m[tag] + ' ' : '') + (note || '')).trim();
 }
 
@@ -538,7 +538,7 @@ function pickEvolutionPrompt() {
     return { id: 'volumeBump', emoji: '📈', title: 'Ready for a little more?', body: 'Four strong weeks in a row. Want split squats and both chest presses up to 3 sets, plus Hammer Curls and Rope Pushdowns back on Day 4? One change, big payoff.', accept: 'Yes — level up', later: 'Not yet' };
   }
   if (promptAvailable('deload') && sessions.length >= 28 && (!state.lastDeload || daysBetween(state.lastDeload, todayISO()) > 63)) {
-    return { id: 'deload', emoji: '🌿', title: 'Deload week?', body: 'You\'ve been training hard for a couple of months. One easy week — same exercises, about 40% lighter — and you come back stronger. Recovery is part of the program.', accept: 'Take the easy week', later: 'Maybe later' };
+    return { id: 'deload', emoji: '🕊️', title: 'Deload week?', body: 'You\'ve been training hard for a couple of months. One easy week — same exercises, about 40% lighter — and you come back stronger. Recovery is part of the program.', accept: 'Take the easy week', later: 'Maybe later' };
   }
   const pl = plateauedLift();
   if (pl) {
@@ -816,7 +816,7 @@ function exRowHTML(e, i, day) {
           <div class="ex-scheme">${esc(e.scheme)}${meta && meta.rest ? ` · rest ${esc(meta.rest)}` : ''}</div>
           ${lastTxt ? `<div class="ex-last">${lastTxt}</div>` : ''}
           ${collapsed ? `<div class="ex-done-sum">✓ All ${(e.sets || []).length} sets done${best} · tap to open</div>` : ''}
-          ${owned ? `<div class="nudge">🔥 Owned last time — add 1–2 reps <b>or</b> 2.5 kg. One, not both.</div>` : ''}
+          ${owned ? `<div class="nudge">🏆 Owned last time — add 1–2 reps <b>or</b> 2.5 kg. One, not both.</div>` : ''}
         </div>
         ${hasAlts ? `<button class="swap-btn" data-action="toggle-swaps" title="Swap — for variety, or if a machine's taken / you can't set it up" aria-label="Swap exercise">⇄</button>` : ''}
       </div>
@@ -834,7 +834,7 @@ function exRowHTML(e, i, day) {
       ${hasAlts ? `
       <div class="ex-swaps">
         <div class="swap-safety">🤝 Machine taken, or plates stuck? <b>Never wrestle plates alone</b> — ask gym staff or another lifter, everyone does it. Setup feels heavy or off? Don't force it — just swap below. 💛</div>
-        <div class="swap-head"><b>Swap it out 🔁</b><span class="swap-legend">✅ same job · 🔄 a fun twist — your call</span></div>
+        <div class="swap-head"><b>Swap it out 🔁</b><span class="swap-legend">💗 same job · 🔄 a fun twist — your call</span></div>
         ${altList.map(a => `<button class="chip-toggle ${e.name === a.name ? 'on' : ''}" data-action="swap-pick" data-orig="${esc(origName || e.name)}" data-alt="${esc(a.name)}" title="${esc(tagTitle(a.tag, a.note))}">${a.tag ? a.tag + ' ' : ''}${esc(a.name)} · ${esc(a.scheme)}</button>`).join('')}
         ${origName ? `<button class="chip-toggle" data-action="swap-pick" data-orig="${esc(origName)}" data-alt="">↩ back to ${esc(origName)}</button>` : ''}
         <button class="chip-toggle pain" data-action="pain-swap" data-orig="${esc(origName || e.name)}">🚫 This one hurts — swap for good</button>
@@ -1004,7 +1004,7 @@ function dailyCareHTML(isToday) {
     if (clearUntil) html += `<div class="iron-window">🫖 Hold off tea, milk & yogurt until <b>~${esc(clearUntil)}</b> so today's iron actually lands.</div>`;
   }
   if (inPeriod(viewDate) && !state.suppsOff.iron) {
-    html += `<div class="care-cycle">🍊 Period week — iron matters extra now. Pair it with a vitamin-C food (orange, lemon, tomato) and an iron-rich plate: chicken thigh, or spinach with a squeeze of lemon.</div>`;
+    html += `<div class="care-cycle">🍓 Period week — iron matters extra now. Pair it with a vitamin-C food (orange, lemon, tomato) and an iron-rich plate: chicken thigh, or spinach with a squeeze of lemon.</div>`;
   }
   CARE_SLOTS.forEach(slot => {
     const items = active.filter(s => s.slot === slot.key);
@@ -1235,7 +1235,7 @@ function renderToday() {
       <div class="card offer-card">
         <h2>Welcome back 💛</h2>
         <p class="hint">Fresh start, zero guilt. Go about 20% lighter than your old numbers for the next few weeks — strength comes back fast, and it comes back happier.</p>
-        <button class="primary" data-action="ease-back">Ease back in 🌱</button>
+        <button class="primary" data-action="ease-back">Ease back in 🌸</button>
       </div>`);
   }
   // evolution engine prompt (one at a time, her choice always)
@@ -1254,11 +1254,11 @@ function renderToday() {
   if (phase) parts.push(`<div class="phase-note"><span>${phase.emoji}</span><span><b>${esc(phase.goal)}.</b> ${esc(phase.note)}</span></div>`);
   // deload banner
   if (state.deloadUntil && viewDate <= state.deloadUntil) {
-    parts.push(`<div class="phase-note"><span>🌿</span><span><b>Deload week.</b> Everything about 40% lighter, smooth and easy. You come back stronger — that's the whole trick.</span></div>`);
+    parts.push(`<div class="phase-note"><span>🕊️</span><span><b>Deload week.</b> Everything about 40% lighter, smooth and easy. You come back stronger — that's the whole trick.</span></div>`);
   }
   // easing back in after a break
   if (easingBack(viewDate)) {
-    parts.push(`<div class="phase-note"><span>🌱</span><span><b>Easing back in.</b> Go about 20% lighter than your old numbers — strength comes back fast, and it comes back happier.</span></div>`);
+    parts.push(`<div class="phase-note"><span>🌸</span><span><b>Easing back in.</b> Go about 20% lighter than your old numbers — strength comes back fast, and it comes back happier.</span></div>`);
   }
   // DOMS onboarding (first ~2 weeks of training)
   const sCount = sessionDates().filter(d => d < viewDate).length; // earlier days only, so the note never pops in or out mid-session and shoves the sets
@@ -1356,7 +1356,7 @@ function renderToday() {
   if (plan.type === 'rest') {
     parts.push(`
       <div class="card rest-card">
-        <h2>🌿 ${REST_DAY.title}</h2>
+        <h2>🌙 ${REST_DAY.title}</h2>
         <ul class="rest-list">${REST_DAY.items.map(i => `<li>${esc(i)}</li>`).join('')}</ul>
         <p class="hint" style="margin-top:10px">Smallest win available: one stretch from the Posture Reset below — 60 seconds, still counts. 💗</p>
       </div>`);
@@ -1400,7 +1400,7 @@ function renderToday() {
       if (plan.warmup) {
         parts.push(`
           <details class="card warmup-card">
-            <summary>🔥 Warm-up</summary>
+            <summary>♨️ Warm-up</summary>
             <ul class="warmup-list">${plan.warmup.map(w => `<li>${esc(w)}</li>`).join('')}</ul>
           </details>`);
       }
@@ -1518,7 +1518,7 @@ function renderToday() {
     </details>`);
   parts.push(`
     <details class="card" ${current.squat.some(Boolean) ? 'open' : ''}>
-      <summary>🐸 ${SQUAT_RESET.title}</summary>
+      <summary>🧘‍♀️ ${SQUAT_RESET.title}</summary>
       <p class="hint">${esc(SQUAT_RESET.sub)}.</p>
       <div class="ex-list">${tickListHTML(SQUAT_RESET.items, current.squat, 'toggle-squat')}</div>
       <p class="hint" style="margin-top:10px">${esc(SQUAT_RESET.safety)}</p>
@@ -1541,6 +1541,9 @@ function renderToday() {
   // finish
   if (plan.type !== 'rest' && plan.type !== 'cycle-rest') {
     parts.push(`<button class="finish ${current.completed ? 'is-done' : ''}" data-action="finish">${current.completed ? '✓ Done — that\'s discipline, Jaan 💪' : 'Finish session 💪'}</button>`);
+    // logs live only on this phone: after a finished session, a gentle monthly nudge to save a copy
+    if (current.completed && isToday && sessionDates().length >= 4 && (!state.lastExport || daysBetween(state.lastExport, viewDate) >= 30))
+      parts.push(`<p class="hint" style="text-align:center">💾 Your story lives only on this phone — <button class="link-btn" data-action="export">save a copy</button> now and then.</p>`);
     if (current.cardioSkipped && current.completed) parts.push(`<p class="hint" style="text-align:center">Cardio logged as skipped today — zero stress, steps still count. 🚶‍♀️</p>`);
   }
 
@@ -1644,7 +1647,7 @@ function renderCycle() {
         ${fcLines.length ? `<div class="decode-forecast">${fcLines.map(l => `<div class="fc-line">${l}</div>`).join('')}</div>` : ''}
         ${pats.length
           ? `<div class="section-label">What your data leans toward</div>${pats.map(p => `<div class="insight">🔍 <span>${esc(p.text)}</span><span class="src">${typeof p.n === 'number' ? p.n + ' sessions' : p.n + ' logs'}</span></div>`).join('')}`
-          : `<p class="hint" style="margin-top:10px">Keep logging — as your story grows, the app starts spotting your own patterns here. 🌱</p>`}
+          : `<p class="hint" style="margin-top:10px">Keep logging — as your story grows, the app starts spotting your own patterns here. 🌸</p>`}
         ${info.held ? `<p class="hint" style="margin-top:8px">Your cycle\'s been a little unpredictable lately, so the app is keeping things gentle and flexible — no guessing, no pressure. 💗</p>` : ''}
       </div>`);
   }
@@ -2021,7 +2024,7 @@ function renderProgress() {
       <div class="stat"><b>${last7}</b><span>${weekTier}</span></div>
       <div class="stat"><b>${thisMonth}</b><span>this month</span></div>
       <div class="stat"><b>${streak || '💛'}</b><span>${streak ? 'week streak' : 'fresh start'}</span></div>
-      <div class="stat"><b>${sessions.length}</b><span>sessions ever</span></div>
+      <div class="stat"><b>${sessions.length}</b><span>all time</span></div>
     </div>`);
 
   // progress in words
@@ -2286,7 +2289,7 @@ function renderProgram() {
     <div class="card"><h2>🦩 ${esc(HIP_ROUTINE.title)}</h2><p class="hint">${esc(HIP_ROUTINE.sub)}.</p>
       ${routineRows(HIP_ROUTINE.items)}
     </div>
-    <div class="card"><h2>🐸 ${esc(SQUAT_RESET.title)}</h2><p class="hint">${esc(SQUAT_RESET.sub)}.</p>
+    <div class="card"><h2>🧘‍♀️ ${esc(SQUAT_RESET.title)}</h2><p class="hint">${esc(SQUAT_RESET.sub)}.</p>
       ${routineRows(SQUAT_RESET.items)}
     </div>
     <div class="card"><h2>🧘 ${esc(POSTURE_RESET.title)}</h2><p class="hint">${esc(POSTURE_RESET.sub)}.</p>
@@ -2355,8 +2358,8 @@ function renderSettings() {
            <button class="ghost-btn" data-action="break-on">Take a break 🤍</button>`) : ''}
       ${!state.pregnant && !easingBack() ? `
       <p class="hint" style="margin-top:14px">Been away a while and diving back in? Ease the effort down for the next few weeks while your strength catches back up.</p>
-      <button class="ghost-btn" data-action="ease-back">Ease back in 🌱</button>` : ''}
-      ${!state.pregnant && easingBack() ? `<p class="hint" style="margin-top:14px">Easing back in until ${esc(shortDate(state.easeBackUntil))} 🌱 — lighter effort, no PR pressure.</p>` : ''}
+      <button class="ghost-btn" data-action="ease-back">Ease back in 🌸</button>` : ''}
+      ${!state.pregnant && easingBack() ? `<p class="hint" style="margin-top:14px">Easing back in until ${esc(shortDate(state.easeBackUntil))} 🌸 — lighter effort, no PR pressure.</p>` : ''}
     </div>
     <div class="card">
       <h2>Backup</h2>
@@ -2683,6 +2686,8 @@ document.addEventListener('click', e => {
     link.download = `swolesammy-backup-${todayISO()}.json`;
     link.click();
     URL.revokeObjectURL(url);
+    state.lastExport = todayISO(); save();
+    if (activeTab === 'today') renderToday();
   }
   else if (a === 'reset') {
     if (confirm('Erase ALL data on this device? This cannot be undone.')) {
@@ -2792,11 +2797,22 @@ if (activeTab === 'today' && viewDate === todayISO() && (current.ex || []).some(
   const next = [...document.querySelectorAll('.ex-row:not(.done)')].find(r => r.querySelector('[data-action="toggle-set"]'));
   if (next) { history.scrollRestoration = 'manual'; next.scrollIntoView({ block: 'start', behavior: 'instant' }); scrollBy({ top: -12, behavior: 'instant' }); }
 }
+// phones keep the app alive overnight: when it comes back on a new day, move from yesterday to today
+let shownToday = todayISO();
+function catchUpDay() {
+  const t = todayISO();
+  if (t === shownToday) return;
+  if (viewDate === shownToday) viewDate = t;
+  shownToday = t; currentQuote = dailyContent(); render();
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden) catchUpDay(); });
+addEventListener('pageshow', catchUpDay);
 // open on New Year's Eve: the wish lands at 00:00:01 without a reload
 const nyIn = new Date(2027, 0, 1, 0, 0, 1) - Date.now();
-if (nyIn > 0 && nyIn < 864e5) setTimeout(() => { if (viewDate < todayISO()) viewDate = todayISO(); currentQuote = dailyContent(); render(); const c = $('.ny-card'); if (c) burstHearts(c); }, nyIn);
+if (nyIn > 0 && nyIn < 864e5) setTimeout(() => { catchUpDay(); const c = $('.ny-card'); if (c) burstHearts(c); }, nyIn);
 const splash = $('#splash');
 if (splash) { splash.classList.add('bye'); setTimeout(() => splash.remove(), 600); }
+if (navigator.storage && navigator.storage.persist) navigator.storage.persist().catch(() => {});
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('./sw.js').catch(() => {}));
 }
