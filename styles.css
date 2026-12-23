@@ -1015,3 +1015,9 @@ html[data-season] .hero { box-shadow: var(--shadow), 0 0 34px -10px color-mix(in
 .rise { animation: s-rise 3.6s ease-out both; }
 @keyframes s-rise { to { transform: translateY(calc(-100vh - 80px)); } }
 @keyframes s-fade { 80% { opacity: 1; } to { opacity: 0; } }
+/* mood reply, poems, care done */
+.mood-reply { margin: -4px 0 12px; text-align: center; font-size: 13px; font-weight: 700; color: var(--hero-text); }
+.poem-body { margin: 0; white-space: pre-line; font-family: var(--font-display); font-size: 15px; line-height: 1.6; }
+.poem-sig { display: block; margin-top: 8px; font-size: 12px; font-weight: 800; color: var(--rose-deep); }
+.prev-note.poem .poem-body { font-size: 14px; font-weight: 500; }
+.care-done { margin-top: 10px; padding: 9px 12px; border-radius: var(--r-md); text-align: center; font-size: 13px; font-weight: 800; color: var(--rose); background: color-mix(in srgb, var(--rose) 12%, transparent); }

@@ -18,10 +18,10 @@ const defaultState = () => ({
   onBreak: false,           // stepped away on purpose (travel/sick/life) — calm landing, no nudges
   easeBackUntil: null,      // ISO date; while active, gentler effort + no PR/volume-bump nudges
   welcomeBackShownFor: null,// last-logged date the welcome-back card has already shown for → don't re-show every day
-  appOpenDates: [],         // silent 'she opened the app' log (deduped ISO dates) — decouples worth from performance
+  appOpenDates: [],         // silent 'app opened' log (deduped ISO dates) — decouples worth from performance
   onboarded: false,         // first-session welcome shown
   unavailable: {},          // exercise name -> true (gym doesn't have it → auto-swap)
-  suppsOff: {},             // supplement key -> true (removed from her care plan)
+  suppsOff: {},             // supplement key -> true (switched off in Settings)
   periodTab: { len: 10, perDay: 1, start: null }, // period-inducing course: len days (0 = every day), doses/day, ISO start
   careStart: '2026-07-06',  // start of the gentle-easing window
   customMessages: [],        // Muneer's own love notes, mixed into the rotation
@@ -31,7 +31,7 @@ const defaultState = () => ({
   deloadUntil: null,
   gentleLast: 'B',          // so the first gentle pick is A
   birthday: '10-13',        // MM-DD — drives festive mode (hero countdown, special content pool, confetti)
-  returnModeExpandedOn: null, // ISO date she tapped "show full day" during Return Mode; keeps full UI for that day
+  returnModeExpandedOn: null, // ISO date "show full day" was tapped during Return Mode; keeps full UI for that day
 });
 
 let state = load();
@@ -56,11 +56,18 @@ function load() {
       s.v = 3;
       return s;
     }
-  } catch (e) { /* ignore */ }
+  } catch (e) {
+    // unreadable save: park the raw text under its own key so the next save can't erase it
+    try { localStorage.setItem(STORE_KEY + '-unreadable-' + Date.now(), localStorage.getItem(STORE_KEY)); } catch (_) { /* nothing more to do */ }
+  }
   return defaultState();
 }
+let saveWarned = false;
 function save() {
-  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) { /* ignore */ }
+  try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); }
+  catch (e) {
+    if (!saveWarned) { saveWarned = true; alert('Your phone is out of space, so new changes can\'t be saved right now. Free up a little room, then Export backup in Settings. 💛'); }
+  }
 }
 
 /* ---------- date helpers ---------- */
@@ -195,7 +202,7 @@ function planFor(week, day, opts) {
   }
   const block = DAYS[day];
   let ex = block.ex.map(e => ({ ...e, scheme: resolveScheme(e.scheme, week) }));
-  // auto-swap machines her gym doesn't have (Settings → My gym)
+  // auto-swap machines the gym doesn't have (Settings → My gym)
   // Skip any alt already in today's session — a duplicate name breaks per-name logging.
   const used = new Set(block.ex.map(x => x.name));
   ex = ex.map(e => {
@@ -241,7 +248,7 @@ const GYM_MACHINES = new Set([
 ]);
 function swappableExercises() {
   const seen = {}, out = [];
-  // machines, plus anything she swapped "for good" (so it can always be undone here)
+  // machines, plus anything swapped "for good" (so it can always be undone here)
   [1, 2, 3, 4].forEach(d => DAYS[d].ex.forEach(e => { if ((GYM_MACHINES.has(e.name) || state.unavailable[e.name]) && e.alts && e.alts.length && !seen[e.name]) { seen[e.name] = 1; out.push(e); } }));
   return out;
 }
@@ -306,7 +313,7 @@ function applySwaps(fresh, swaps, day) {
   });
   fresh.swaps = Object.assign({}, swaps);
 }
-// Has she actually started training today? Only then is the day (and its lunch-
+// Has training actually started today? Only then is the day (and its lunch-
 // express shape) locked in — ticking a pill at 9am mustn't freeze the plan.
 function hasWork(l) {
   return !!l && !!(l.chosen || l.completed || l.lighter || l.cardioDone ||
@@ -533,11 +540,11 @@ function pickEvolutionPrompt() {
   const bests = allBests();
   const sessions = sessionDates();
 
-  // volume bump waits until she's out of the recovery/ease-back window
+  // volume bump waits until the recovery/ease-back window is over
   if (!state.phase1 && !gentleMode() && promptAvailable('volumeBump') && weeksConsistent(4, 3)) {
     return { id: 'volumeBump', emoji: '📈', title: 'Ready for a little more?', body: 'Four strong weeks in a row. Want split squats and both chest presses up to 3 sets, plus Hammer Curls and Rope Pushdowns back on Day 4? One change, big payoff.', accept: 'Yes — level up', later: 'Not yet' };
   }
-  if (promptAvailable('deload') && sessions.length >= 28 && (!state.lastDeload || daysBetween(state.lastDeload, todayISO()) > 63)) {
+  if (promptAvailable('deload') && sessions.length >= 28 && !inPeriod(todayISO()) && (!state.lastDeload || daysBetween(state.lastDeload, todayISO()) > 63)) {
     return { id: 'deload', emoji: '🕊️', title: 'Deload week?', body: 'You\'ve been training hard for a couple of months. One easy week — same exercises, about 40% lighter — and you come back stronger. Recovery is part of the program.', accept: 'Take the easy week', later: 'Maybe later' };
   }
   const pl = plateauedLift();
@@ -685,7 +692,7 @@ function seasonArt(iso) {
 }
 
 /* ---------- birthday mode ----------
-   Festive window: 7 days before through 6 days after her birthday (MM-DD, set in code).
+   Festive window: 7 days before through 6 days after the birthday (MM-DD, set in code).
    Drives the hero countdown, a dedicated content pool, and confetti.
    100% kindness-safe — no age, no "new year new you", no goal pressure. */
 function birthdayInfo(iso) {
@@ -744,7 +751,7 @@ function pickReturnMuneer() {
   // that assume cramps or a headache today
   const pool = allContent().filter(c => c.type === 'muneer' && c.phase === 'gentle' && !/cramp|head heavy/i.test(c.text));
   if (!pool.length) return null;
-  // Deterministic by date so she sees the same note all day, different notes across days
+  // Deterministic by date so the same note shows all day, different notes across days
   const idx = hashStr('return-' + todayISO()) % pool.length;
   return pool[idx].text;
 }
@@ -789,7 +796,7 @@ function render() {
 /* ===================== TODAY ===================== */
 /* Ramp-up sets (spec §3): 1–2 lighter feel sets before the big lifts.
    Idiot-proof rendering: compute real kg from today's typed weight,
-   falling back to her last logged weight; round to 2.5 kg plates. */
+   falling back to the last logged weight; round to 2.5 kg plates. */
 function rampWeights(e, last) {
   const base = parseFloat(e.sets && e.sets[0] && e.sets[0].w) || parseFloat(e.weight) || (last && parseFloat(last.weight)) || null;
   if (!base) return null;
@@ -901,7 +908,7 @@ const CARE_EASE_DAYS = 70;     // ~wk 10: easing ends
 function careDay(iso) { return state.careStart ? daysBetween(state.careStart, iso || todayISO()) : Infinity; }
 function recovering(iso) { return careDay(iso) < CARE_EASE_DAYS; }
 const EASE_BACK_DAYS = 34;    // ~5 wks (council v2: physio + detraining + psych converged on 5-wk window for long gaps)
-/* Easing back in after a break (her own toggle, or a manual "ease back in" tap) —
+/* Easing back in after a break (the break toggle, or a manual "ease back in" tap) —
    same gentle treatment as recovering(): softer effort hint, no PB/volume-bump
    nudges. Never says why beyond "easing back in". */
 function easingBack(iso) { return !!(state.easeBackUntil && (iso || todayISO()) <= state.easeBackUntil); }
@@ -922,7 +929,7 @@ function afterEveningTablet(iso) {
   const tick = timeLabelMinutes(((state.logs[todayISO()] || {}).suppTimes || {}).evetab);
   return tick !== null ? now.getHours() * 60 + now.getMinutes() >= tick : now.getHours() >= 17;
 }
-// Weekday lunch hour (11am–1pm, Mon–Fri) → the trimmed ~40-min session by default; she can pick the full one
+// Weekday lunch hour (11am–1pm, Mon–Fri) → the trimmed ~40-min session by default; the full one is one tap away
 function lunchExpress(iso) {
   if ((iso || todayISO()) !== todayISO()) return false;
   const now = new Date(), wd = now.getDay(), h = now.getHours();
@@ -940,13 +947,13 @@ function startEaseBack() { state.easeBackUntil = addDays(todayISO(), EASE_BACK_D
    a dashboard of "what you abandoned." Return Mode replaces it with a single
    soft card (3 chips: Walk / Stretch / Rest) and suppresses the continuity-coded
    surfaces (PB Hall, forecasts, date strip, deload banner, stale cycle chip,
-   lingering birthday mode). She can tap "show full day" to reveal the normal
+   lingering birthday mode). A "show full day" tap reveals the normal
    Today for that session — never gated, just default-collapsed.
    Threshold: 45 days (kindness reviewer's gentler line).
-   Auto-ends when: easeBackUntil expires (5 wks of logging), OR she manually
-   dismisses from Settings. */
+   Auto-ends when: easeBackUntil expires (5 wks of logging), OR it's dismissed
+   from Settings. */
 const RETURN_MODE_DAYS = 45;
-// Movement, not just any log: ticking pills or a symptom doesn't mean she's back
+// Movement, not just any log: ticking pills or a symptom doesn't mean training is back
 // to training, so it mustn't end Return Mode or hide the welcome-back offer.
 function isActivity(l) {
   return !!l && (isSession(l) || (!!l.day && (l.completed || l.chosen)) || !!l.cardioBonus);
@@ -957,7 +964,7 @@ function lastActivityBefore(iso) {
 }
 function daysSinceLastActivity() {
   // Look at logs BEFORE today — otherwise tapping a Return Mode chip immediately
-  // ejects her from the gentle re-entry UI by making today "the most recent log".
+  // leaves the gentle re-entry UI by making today "the most recent log".
   const today = todayISO();
   const last = lastActivityBefore(today);
   if (!last) return null;  // never moved with the app → not a "return", a first-start
@@ -1063,6 +1070,10 @@ function dailyCareHTML(isToday) {
       ? `<div class="care-cycle">🌸 Course done — your period usually arrives within a week of the last tablet. Log it in Cycle when it does.</div>`
       : `<div class="care-cycle">🌸 No period yet? That's okay — worth a quick message to your doctor.</div>`;
   }
+  // all of today's doses ticked (the teas are rituals, so they don't count)
+  const doses = active.filter(s => s.slot !== 'sips').map(s => s.key).concat(pt && pt.active ? (pt.perDay === 2 ? ['ptab1', 'ptab2'] : ['ptab1']) : []);
+  if (doses.length && doses.every(k => taken.includes(k))) html += `<div class="care-done">All your care is done for today — proud of you&nbsp;💗</div>`;
+  if (festival(viewDate)?.key === 'ramadan') html += `<div class="care-cycle">🌙 Ramadan: on fasting days, daytime doses move into the night, between iftar and suhoor. Check the new times with your doctor (the 5:45 tablet especially), then reset your alarms.</div>`;
   const alarms = CARE_ALARMS.filter(([, , k]) => !k || [].concat(k).some(key => active.some(s => s.key === key)));
   if (pt && pt.active) alarms.push([pt.perDay === 2 ? 'morning & night' : 'your usual time', `Progesterone — ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}`]);
   html += `<details class="care-guide"><summary>Best times &amp; phone alarms ⏰</summary>
@@ -1095,7 +1106,7 @@ function renderToday() {
         </div>
         <div class="arrow">›</div>
       </button>`
-    : '';  // no period logged yet → no redundant prompt (she logs it in the Cycle tab)
+    : '';  // no period logged yet → no redundant prompt (it's logged in the Cycle tab)
   const inReturn = inReturnMode(viewDate);
   const returnExpanded = inReturn && returnModeExpandedToday();
   // Return Mode suppresses: stale cycle chip (if period log >45d old), birthday countdown debris, date-strip scroll.
@@ -1171,7 +1182,7 @@ function renderToday() {
     return;
   }
 
-  // on a break: her own pause, for any reason — travel, sick, life. No nudges while it's on.
+  // on a break: a self-chosen pause, for any reason — travel, sick, life. No nudges while it's on.
   if (state.onBreak) {
     parts.push(`
       <div class="card offer-card" style="text-align:center">
@@ -1184,8 +1195,8 @@ function renderToday() {
     return;
   }
 
-  // RETURN MODE: 45+ days since she last moved with the app. Replace Today with one soft card.
-  // She can tap "show full day" to reveal the rest (that choice sticks for today only).
+  // RETURN MODE: 45+ days since the last movement logged. Replace Today with one soft card.
+  // A "show full day" tap reveals the rest (that choice sticks for today only).
   if (inReturn && !returnExpanded) {
     const picked = (current.completed || current.chosen) ? current.day : null;
     parts.push(`
@@ -1212,7 +1223,7 @@ function renderToday() {
           <span class="sig">— Jaan(War) 🐯</span>
         </div>`);
     }
-    // her daily pills don't pause when training does
+    // daily pills don't pause when training does
     parts.push(dailyCareHTML(isToday));
     $('#tab-today').innerHTML = parts.join('');
     return;
@@ -1247,7 +1258,7 @@ function renderToday() {
   }
   // (After-dinner wander moved to Plan tab · Sleep section — one-line practice,
   //  not a daily nudge, per user feedback: don't add proactive cards here.)
-  // Recheck proactive removed per user request — her doctor is her doctor,
+  // Recheck proactive removed per user request — the doctor is the doctor,
   // the app shouldn't nag the lab booking.
   // period day 1–2: rest is the right call (spec §7)
   if (info && info.day <= 2 && onPeriod && day !== 'cycle-rest' && isToday) {
@@ -1273,7 +1284,7 @@ function renderToday() {
         <button class="primary" data-action="ease-back">Ease back in 🌸</button>
       </div>`);
   }
-  // evolution engine prompt (one at a time, her choice always)
+  // evolution engine prompt (one at a time, always optional)
   const prompt = isToday ? pickEvolutionPrompt() : null;
   if (prompt) {
     parts.push(`
@@ -1295,6 +1306,8 @@ function renderToday() {
   if (easingBack(viewDate)) {
     parts.push(`<div class="phase-note"><span>🌸</span><span><b>Easing back in.</b> Go about 20% lighter than your old numbers — strength comes back fast, and it comes back happier.</span></div>`);
   }
+  if (festival(viewDate)?.key === 'ramadan' && typeof day === 'number')
+    parts.push(`<div class="phase-note"><span>🌙</span><span><b>Fasting today?</b> Train light, or after iftar with water first — and leave an extra rep or two in the tank. Every session still counts.</span></div>`);
   // DOMS onboarding (first ~2 weeks of training)
   const sCount = sessionDates().filter(d => d < viewDate).length; // earlier days only, so the note never pops in or out mid-session and shoves the sets
   if (isToday && sCount >= 1 && sCount <= 6 && typeof day === 'number') {
@@ -1302,7 +1315,7 @@ function renderToday() {
   }
 
   // ---- Workout picker — ALWAYS visible (spec §5 ★ free choice always) ----
-  // She can pick any workout, any time, period or not. The app suggests; she decides.
+  // Any workout, any time, period or not. The app suggests; the choice is yours.
   const pickerHTML = `
       <div class="session-pick">
         <label for="day-pick">Choose any workout — your call 💗</label>
@@ -1348,7 +1361,7 @@ function renderToday() {
     }
   }
 
-  // adaptive offer — she doesn't need to confess a bad day to be offered care
+  // adaptive offer — no need to confess a bad day to be offered care
   // (Psychologist G: 3+ sessions this week OR Monday auto-surfaces the lighter option)
   // 'Slept badly' covers groggy mornings (council v3) without a new symptom chip.
   const rough = (current.mood !== null && current.mood <= 1) || current.symptoms.some(s => ROUGH_SYMPTOMS.includes(s));
@@ -1374,10 +1387,10 @@ function renderToday() {
         <button class="link-btn" data-action="offer-no">I'm okay — full session 💪</button>
       </div>`);
   }
-  // predictive: headache heads-up (water + iron), surfaced a day or two early from her own pattern
+  // predictive: headache heads-up (water + iron), surfaced a day or two early from the logged pattern
   const headsUp = isToday ? headacheHeadsUp(viewDate) : null;
   if (headsUp) parts.push(`<div class="phase-note"><span>💧</span><span>Heads-up: headaches often visit you around cycle day ${headsUp.day} — likely in the next day or two. Front-loading water and an iron-rich meal today really helps. 🍋</span></div>`);
-  // proactive: go-heavier nudge — earned from her own lifts (a lift where every set
+  // proactive: go-heavier nudge — earned from the logged lifts (a lift where every set
   // hit the top of the range last time), never from the calendar
   const roughToday = current.mood !== null && current.mood !== undefined && current.mood <= 1;
   const liftReady = (current.ex || []).some(e => ownedLastTime(e.name, e.scheme, viewDate));
@@ -1450,8 +1463,8 @@ function renderToday() {
     parts.push(`</div>`);
 
     // cardio — part of the session, tickable; skipping is logged kindly, never blocks.
-    // The plan text stays a suggestion — she logs her OWN incline/speed/minutes,
-    // pre-filled from her last session of this day (autonomy: it suggests, she decides).
+    // The plan text stays a suggestion — the logged incline/speed/minutes are your OWN,
+    // pre-filled from the last session of this day (autonomy: it suggests, you decide).
     if (plan.cardio) {
       const walkDay = /incline walk/i.test(plan.cardio);
       const fields = walkDay
@@ -1495,6 +1508,7 @@ function renderToday() {
       <div class="mood-row">
         ${MOODS.map((m, i) => `<button class="mood-btn ${current.mood === i ? 'on' : ''}" data-action="mood" data-i="${i}">${m}<span>${MOOD_LABELS[i]}</span></button>`).join('')}
       </div>
+      ${MOOD_REPLY[current.mood] ? `<p class="mood-reply">${esc(MOOD_REPLY[current.mood])}</p>` : ''}
       <div class="section-label">Symptoms</div>
       <div class="chips">${SYMPTOMS.map(s => `<button class="chip-toggle ${current.symptoms.includes(s) ? 'on' : ''}" data-action="symptom" data-s="${esc(s)}">${esc(s)}</button>`).join('')}</div>
       ${current.symptoms.includes('Headache') ? headachePanelHTML() : ''}
@@ -1503,7 +1517,9 @@ function renderToday() {
       ${!showVacuumChip ? '<p class="hint" style="margin-top:8px">Deep core breathing takes the week off during your period 🌙</p>' : ''}
     </div>`);
 
-  // daily care — supplements & pills (her doctor's plan)
+  parts.push(poemCardHTML());
+
+  // daily care — supplements & pills (the doctor's plan)
   parts.push(dailyCareHTML(isToday));
 
   // bonus movement — optional extra cardio, framed for heart & energy
@@ -1838,7 +1854,7 @@ function moodByPhase() {
   });
   return [1, 2, 3, 4].map(w => sums[w][1] ? { w, emoji: MOODS[Math.round(sums[w][0] / sums[w][1])], n: sums[w][1] } : { w, emoji: '·', n: 0 });
 }
-/* Headache diary — plain record for her doctor (Progress tab + copy-to-share). */
+/* Headache diary — plain record for the doctor (Progress tab + copy-to-share). */
 function headacheEntries() {
   return Object.keys(state.logs)
     .filter(d => (state.logs[d].symptoms || []).includes('Headache'))
@@ -1925,8 +1941,8 @@ function headachePattern() {
 }
 
 /* ============================================================
-   INTELLIGENCE LAYER (P24) — 100% on-device, reads only her logs.
-   Reasons + predicts from her own data; degrades gracefully when
+   INTELLIGENCE LAYER (P24) — 100% on-device, reads only the local logs.
+   Reasons + predicts from the local data; degrades gracefully when
    data is sparse; confidence-honest; kindness rules on every string.
    ============================================================ */
 function monthYear(iso) { return fromISO(iso).toLocaleDateString(undefined, { month: 'long', year: 'numeric' }); }
@@ -1955,13 +1971,13 @@ function linReg(pts) {
 }
 
 // may the app suggest going heavier today? Not in period week, not on progesterone-
-// course days, never after the evening tablet. (Readiness itself comes from her lifts.)
+// course days, never after the evening tablet. (Readiness itself comes from the logged lifts.)
 function goHeavierOk(iso) {
   const info = cycleInfo(iso);
   return !(info && info.week === 1) && !(periodTabInfo(iso) || {}).active && !afterEveningTablet(iso);
 }
 
-// headache forecast from her own clustering (only if the pattern exists)
+// headache forecast from the logged clustering (only if the pattern exists)
 function headacheHeadsUp(iso) {
   const info = cycleInfo(iso);
   const d = headachePattern();
@@ -1969,7 +1985,7 @@ function headacheHeadsUp(iso) {
   return (info.day >= d - 2 && info.day <= d) ? { day: d } : null;
 }
 
-// strength ETA: the nearest key-lift milestone she's trending toward (strength only — never weight)
+// strength ETA: the nearest key-lift milestone the trend is heading toward (strength only — never weight)
 function strengthForecast() {
   let best = null;
   MILESTONES.forEach(m => {
@@ -1987,7 +2003,7 @@ function strengthForecast() {
   return best;
 }
 
-// gentle on-device pattern detection across her own logs (each gated by sample size)
+// gentle on-device pattern detection across the local logs (each gated by sample size)
 function patternsDetected() {
   const out = [];
   const wk = { 1: 0, 2: 0, 3: 0, 4: 0 };
@@ -2073,6 +2089,7 @@ function renderProgress() {
       parts.push(`<details class="prev-notes"><summary>More chapters ↓</summary>${stories.slice(1, 4).map(s => `<div class="prev-note">${esc(s.text)}</div>`).join('')}</details>`);
     }
     if (letter) parts.push(`<details class="prev-notes"><summary>📮 This month's letter</summary><div class="prev-note letter">${esc(letter)}</div></details>`);
+    parts.push(`<details class="prev-notes"><summary>📜 Poems from Jaan · ${POEMS.length}</summary>${POEMS.map(p => `<div class="prev-note poem"><b>${esc(p.title)}</b>${poemHTML(p)}</div>`).join('')}</details>`);
     parts.push(`</div>`);
   }
 
@@ -2102,7 +2119,7 @@ function renderProgress() {
   parts.push(`</div>`);
 
   // hall of fame (milestones) — soft-archive during Return Mode: those old numbers
-  // read as debt, not motivation, after a long gap. Let her un-hide when ready.
+  // read as debt, not motivation, after a long gap. Un-hide is always one tap away.
   if (inReturnMode()) {
     parts.push(`<details class="card"><summary>Past chapter — tap when you're ready to peek 💛</summary>
       <p class="hint" style="margin-top:10px">Your lifts and milestones are saved, waiting. We're resting them while you find your rhythm again.</p>
@@ -2175,8 +2192,9 @@ function renderProgress() {
     all.forEach(d => {
       const l = state.logs[d];
       const ph = l.week ? PHASES[l.week] : null;
-      const title = dayLabel(l.day);
-      const done = (l.ex || []).filter(e => e.done).length, total = (l.ex || []).length;
+      const trained = l.completed || (l.ex || []).some(anySetDone);
+      const title = trained ? dayLabel(l.day) : 'Check-in 💗';
+      const done = (l.ex || []).filter(e => e.done).length, total = trained ? (l.ex || []).length : 0;
       const note = l.notes && l.notes.trim();
       parts.push(`
         <button class="sess" data-action="open-date" data-date="${d}">
@@ -2405,7 +2423,7 @@ function renderSettings() {
     </div>
     <div class="footer-note">
       <b>SwoleSammy</b> 💪💕<br>
-      <span class="love">Made with Love by your jaan(war)</span><br>
+      <span class="love">Made with love by your Jaan(War) 🐯</span><br>
       Works offline · add it to your home screen
     </div>`;
 }
@@ -2433,13 +2451,27 @@ function startRest(sec) {
   restInterval = setInterval(tick, 1000);
 }
 
+/* ---------- poems ----------
+   One poem a day, matched to the check-in: headache, a rough day, period week, or the everyday rotation. */
+function todaysPoem() {
+  const sy = current.symptoms || [], rough = (current.mood === 0 || current.mood === 1) || sy.some(s => ROUGH_SYMPTOMS.includes(s));
+  const want = sy.includes('Headache') ? 'head' : rough ? 'soft' : inPeriod(viewDate) ? 'moon' : 'any';
+  const pool = POEMS.filter(p => p.when.includes(want));
+  return { poem: pool[hashStr('poem-' + viewDate) % pool.length], open: want === 'head' || rough };
+}
+const poemHTML = p => `<p class="poem-body">${esc(p.lines.join('\n'))}</p><span class="poem-sig">— Jaan(War) 🐯</span>`;
+function poemCardHTML() {
+  const { poem, open } = todaysPoem();
+  return `<details class="card poem-card" ${open ? 'open' : ''}><summary>💌 A poem for you · ${esc(poem.title)}</summary>${poemHTML(poem)}</details>`;
+}
+
 /* ---------- reveal check-in consequences ----------
    Mood/symptom taps can spawn an offer card higher up the page —
    scroll to it so the options are never missed. */
 function revealOffer() {
   const rough = (current.mood !== null && current.mood <= 1) || current.symptoms.some(s => ROUGH_SYMPTOMS.includes(s));
   let el = document.querySelector('#adaptive-offer') || document.querySelector('#power-nudge');
-  if (!el && rough) el = document.querySelector('.tier-grid'); // period week: her options ARE the menu
+  if (!el && rough) el = document.querySelector('.tier-grid'); // period week: the options ARE the menu
   if (!el) return;
   const card = el.closest('.card') || el;
   card.classList.add('attn');
@@ -2555,7 +2587,7 @@ document.addEventListener('click', e => {
     const s = t.dataset.s; const ix = current.symptoms.indexOf(s);
     ix === -1 ? current.symptoms.push(s) : current.symptoms.splice(ix, 1);
     commit(); renderToday();
-    // ticking Headache opens its details panel right here — don't scroll her away from it
+    // ticking Headache opens its details panel right here — don't scroll away from it
     if (!(s === 'Headache' && ix === -1)) revealOffer();
   }
   else if (a === 'ha') {
@@ -2654,7 +2686,7 @@ document.addEventListener('click', e => {
   else if (a === 'break-off') { state.onBreak = false; startEaseBack(); save(); render(); }
   else if (a === 'ease-back') { startEaseBack(); save(); render(); }
   // Return Mode actions (council v2): tapping any of these logs the day as completed
-  // and starts a 5-week ease-back the first time she engages. The "rest" path is
+  // and starts a 5-week ease-back the first time anything is tapped. The "rest" path is
   // affirmative — the kindness reviewer flagged that a rest tap needs its own
   // "today's rest counts" state, not silent absence.
   else if (a === 'return-walk') {

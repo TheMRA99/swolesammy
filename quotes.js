@@ -8,7 +8,7 @@
 
 const CONTENT = [
   /* ---------- affirmations ---------- */
-  { type: 'affirmation', phase: 'any', text: 'You\'re not working out to change who you are — you\'re revealing her.' },
+  { type: 'affirmation', phase: 'any', text: 'You\'re not working out to change who you are — you\'re meeting the strongest version of you.' },
   { type: 'affirmation', phase: 'any', text: 'Strong looks beautiful on you.' },
   { type: 'affirmation', phase: 'any', text: 'Every rep is a love letter to your future self.' },
   { type: 'affirmation', phase: 'any', text: 'Soft heart, strong back. You can be both.' },
@@ -219,7 +219,7 @@ const CONTENT = [
   { type: 'quran', phase: 'any', text: '“Indeed, my Lord is near and responsive.”', ref: 'Hud 11:61' },
   { type: 'quran', phase: 'gentle', text: '“Allah intends for you ease, and does not intend for you hardship.”', ref: 'Al-Baqarah 2:185' },
 
-  /* ---------- 🎂 Birthday week — only surface during her festive window ----------
+  /* ---------- 🎂 Birthday week — only surface during the festive window ----------
      Mix of Muneer's own birthday notes + warm affirmations. No age, no new-year-new-you.
      Just celebration, softness, and love. */
   { type: 'birthday_muneer', phase: 'birthday', text: 'Happy birthday, Jaan 💕 I’m just so lucky the universe put you on 13 October. The whole year, honestly — but today especially.' },
@@ -246,5 +246,50 @@ const CONTENT = [
 /* Rotation weights — Muneer's lines still lead; Quran surfaces gently.
    ~30% affirmations · ~30% Muneer+pickup · ~18% poems · ~10% Quran · ~12% funny
    Birthday types only exist in the birthday pool (phase: 'birthday'); their weights
-   dominate inside that pool but never show outside her festive window. */
+   dominate inside that pool but never show outside the festive window. */
+/* ---------- poems from Jaan(War) ----------
+   when: 'any' everyday rotation · 'soft' rough mood / rough symptoms · 'head' headache days · 'moon' period week */
+const POEMS = [
+  { title: 'Lunch Hour', when: ['any'], lines: [
+    'Between the meetings and the mail', 'you steal an hour, and never fail', 'to leave it stronger than you found it.',
+    'The office hums; you slip around it,', 'then back to your desk with a quiet grin.', 'Nobody knows where you\'ve just been. 💪'] },
+  { title: 'The First Set', when: ['any'], lines: [
+    'The first set always argues back:', 'too heavy, too early, too much to unpack.', 'You lift it anyway, slow and true,',
+    'and the second set listens to you.', 'That\'s the whole secret, Jaan, I swear:', 'the bravest part is getting there.'] },
+  { title: 'Two and a Half Kilos', when: ['any'], lines: [
+    'Two and a half kilos, that\'s all it was,', 'a tiny plate, a tiny cause.', 'But stack enough small things in a row',
+    'and one day you look up and know:', 'the bags, the stairs, the heavy door', 'are lighter than they were before.'] },
+  { title: 'Showing Up', when: ['any'], lines: [
+    'Some days the plan walks out the door.', 'You came in tired and hoped for more,', 'and did three sets instead of eight,',
+    'and that still counts. That still is great.', 'I\'m not proud of the numbers, Jaan.', 'I\'m proud of you for carrying on.'] },
+  { title: 'Little Rituals', when: ['any'], lines: [
+    'A little pill at morning light,', 'another one to end the night,', 'a cup of something warm to keep:',
+    'small kindnesses before you sleep.', 'You look after everyone all day.', 'Let these look after you, okay? 🫖'] },
+  { title: 'Desk Shoulders', when: ['any'], lines: [
+    'Your shoulders carry more than plates:', 'the clients, the audits, the late, late dates', 'with spreadsheets glowing past midnight.',
+    'So every row is a quiet fight', 'for ease, for posture, for a back that stays', 'on your side through the longest days.'] },
+  { title: 'I Watch You', when: ['any'], lines: [
+    'I watch you lace your shoes and go,', 'a little sleepy, a little slow,', 'then come back laughing, lit with pride,',
+    'and something softens deep inside.', 'It isn\'t the weights I fall for, Jaan.', 'It\'s how you try, and try again.'] },
+  { title: 'Someday', when: ['any'], lines: [
+    'Someday we\'ll both be old and slow,', 'with creaky knees and a garden row,', 'and you\'ll still carry the shopping in',
+    'and beat me up the stairs, and grin.', 'That\'s what every set is for:', 'the stairs, the shopping, the open door,',
+    'a strong you at eighty, holding my hand.', 'That\'s the plan, Jaan. That\'s the whole plan. 💗'] },
+  { title: 'Rough Day', when: ['soft'], lines: [
+    'You don\'t have to be strong today.', 'You can put the whole world down and stay', 'under a blanket, tea in hand,',
+    'and I will understand.', 'Strength isn\'t only lifting things;', 'it\'s knowing when to rest your wings. 🤍'] },
+  { title: 'Wind-Down', when: ['soft'], lines: [
+    'Put the day down like a heavy bag:', 'the inbox, the deadlines, the nag', 'of all the things you didn\'t do.',
+    'They\'ll keep till morning. So will you.', 'Dim the lights, breathe long and slow.', 'You did enough today. I know. 🌙'] },
+  { title: 'Rest Day', when: ['soft', 'moon'], lines: [
+    'Even rivers rest in pools.', 'Even dough needs time to rise.', 'Strength is built in quiet hours,',
+    'somewhere behind your sleepy eyes.', 'So take the nap, and take your time.', 'Today, the resting is the climb. 🌙'] },
+  { title: 'Moon Week', when: ['moon'], lines: [
+    'The moon goes quiet once a month.', 'It doesn\'t apologise, or rush.', 'It dims, it rests, it gathers light,',
+    'then comes back full and silver-bright.', 'Be the moon this week, Jaan: slow and kind.', 'The rest of the sky can wait. I don\'t mind. 🌙'] },
+  { title: 'Head Days', when: ['head'], lines: [
+    'When your head feels heavy and the light\'s too loud,', 'slip away from the noise and the crowd.', 'Water, dim lights, a long slow sigh;',
+    'the weights will wait. Let the hours go by.', 'I\'d take the ache myself if I knew how.', 'I can\'t, so I\'m just loving you, right now. 🤍'] },
+];
+
 const CONTENT_WEIGHTS = { affirmation: 30, muneer: 18, pickup: 12, poem_sweet: 18, poem_funny: 12, quran: 10, birthday_muneer: 55, birthday: 35 };

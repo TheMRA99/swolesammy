@@ -9,7 +9,7 @@
    [INTERNAL] Council v4 (Nov 2026): ovulation timing can't be assumed — so no "ovulation / strongest
    week / PB window" claims and no hormone stories. The weeks stay as a simple
    programming wave (period → building → a heavier week → steady); personal-best
-   nudges come from her own logged lifts, not the calendar. Keys stay for CSS. */
+   nudges come from the logged lifts, not the calendar. Keys stay for CSS. */
 const PHASES = {
   1: {
     key: 'menstrual',
@@ -139,7 +139,7 @@ const DAYS = {
   },
 
   2: {
-    // [INTERNAL] Her highest-priority day for form: a strong upper back (lats/traps/
+    // [INTERNAL] The highest-priority day for form: a strong upper back (lats/traps/
     // rhomboids) keeps the spine stacked on every other lift — it protects the lower back.
     warmup: [
       'Band pull-aparts · 2 × 15',
@@ -411,14 +411,13 @@ const POSTURE_RESET = {
   ],
 };
 
-/* ---- Wind-down (her chill time, made restful) ----
-   [INTERNAL] High work stress + a consistent ~midnight–7am schedule (~7 h). She
-   NEEDS her own decompression time in the evening (after dinners/work) — so the
-   goal is NOT to nag her toward an earlier bedtime. It's to make that me-time the
-   restful kind (dim, offline, slow exhales) so she falls asleep faster and wakes
-   more rested — same hours, better sleep. The real circadian levers that cost her
-   no evening time: consistency (she already has it) + morning daylight. Pairs
-   with her chamomile + magnesium. */
+/* ---- Wind-down (evening chill time, made restful) ----
+   [INTERNAL] High work stress + a consistent ~midnight–7am schedule (~7 h). Evening
+   decompression time is NEEDED (after dinners/work) — so the goal is NOT to nag
+   toward an earlier bedtime. It's to make that me-time the restful kind (dim,
+   offline, slow exhales) so sleep comes faster and mornings feel more rested —
+   same hours, better sleep. The circadian levers that cost no evening time:
+   consistency (already there) + morning daylight. Pairs with the evening teas. */
 const WIND_DOWN = {
   title: 'Wind-down · 5 min',
   sub: 'Your chill time — made restful, so you drop off easier',
@@ -432,8 +431,8 @@ const WIND_DOWN = {
   ],
 };
 /* [INTERNAL] Morning daylight is the highest-leverage circadian lever and costs
-   her zero evening time — anchors her body clock, lifts daytime energy, and helps
-   natural sleepiness arrive without touching her late me-time. Shown only in the
+   zero evening time — anchors the body clock, lifts daytime energy, and helps
+   natural sleepiness arrive without touching the late me-time. Shown only in the
    morning window; a tick turns it into a small win. */
 const MORNING_LIGHT = {
   title: 'Catch some light 🌤️',
@@ -466,7 +465,7 @@ const TARGETS = [
   { icon: '🛏️', label: 'Pillow check', detail: 'A lower, flatter pillow — kinder to your neck 💤' },
 ];
 
-/* ---- Daily care: supplements & pills (her doctor's plan) ----
+/* ---- Daily care: supplements & pills (the doctor's plan) ----
    [INTERNAL] Timing is evidence-based for absorption + interactions:
    • Iron (bisglycinate) on an empty stomach with vitamin C; kept away from
      tea/coffee/dairy/calcium AND magnesium (chelated form is gentler, but
@@ -475,7 +474,7 @@ const TARGETS = [
    • Magnesium bisglycinate at night (sleep), hours after iron.
    • B12 is water-soluble → fine in the morning with the iron.
    • Evening tablet at ~5:45 pm — the doctor's timing.
-   The app TRACKS her plan — it never prescribes doses. */
+   The app TRACKS the plan — it never prescribes doses. */
 const CARE_SLOTS = [
   { key: 'morning', icon: '⏰', label: 'Wake up · empty tummy',
     tip: 'Iron soaks in best on an empty tummy with a splash of vitamin C (orange or lemon). Hold off tea, milk & yogurt for ~90 min after — a chai with breakfast is lovely once that window has passed.' },
@@ -496,11 +495,10 @@ const SUPPLEMENTS = [
   { key: 'vitd', slot: 'meal', emoji: '☀️', name: 'Vitamin D3', why: 'energy, strong muscles & bones' },
   { key: 'omega3', slot: 'meal', emoji: '🐟', name: 'Omega-3', why: 'a happy heart and all-over glow' },
   { key: 'magnesium', slot: 'evening', emoji: '🌙', name: 'Magnesium', why: 'deeper, cosier sleep' },
-  /* [INTERNAL] Headache-prevention tablet, taken ~5:45 pm (doctor's timing).
-     Only ever called "Evening tablet". On by default; switchable in Settings.
-     • Drowsiness + head-rushes on standing peak a few hours after a dose, so
-       sessions after the tablet get a steadier setup (afterEveningTablet()).
-     • No clash with iron / Mg / D3 / omega-3 / teas. Magnesium doesn't promise
+  /* [INTERNAL] Evening tablet, taken ~5:45 pm (doctor's timing). On by default;
+     switchable in Settings.
+     • Sessions after the tablet get a steadier setup (afterEveningTablet()).
+     • No timing clash with the other items or the teas. Magnesium doesn't promise
        "calmer legs": if legs get restless, that should reach the doctor. */
   { key: 'evetab', slot: 'tablet', emoji: '🤍', name: 'Evening tablet', why: 'your doctor’s plan for calmer head days' },
   { key: 'spearmint', slot: 'sips', emoji: '🫖', name: 'Spearmint tea', why: 'afternoon · lovely for cycle balance' },
@@ -524,12 +522,9 @@ const CARDIO_BONUS = {
   sub: 'Totally optional — a little extra love for your heart, mood & energy',
   note: 'Anything easy you enjoy: an outdoor walk, a dance in your room, the bike, or incline stairs. 15–25 min at a pace you could still chat through. Your heart (and your head) will thank you.',
 };
-/* [INTERNAL] Target raised from the generic 150 min/wk: accelerometer studies
-   (Glasgow, PLOS ONE) found South Asian adults need ~232–266 min/wk of moderate
-   activity for the same cardiometabolic benefit Europeans get at 150 — i.e.
-   roughly an extra 10–15 min/day. UI gives the number warmly, never the
-   ethnicity-risk rationale. Her 4 cardio finishers (~90 min) + daily steps
-   already carry most of it. */
+/* [INTERNAL] Target set above the generic 150 min/wk: ~240 min/wk, roughly an
+   extra 10–15 min/day. The 4 cardio finishers (~90 min) + daily steps already
+   carry most of it. */
 const HEART_CARDIO = {
   title: 'Cardio for a strong heart 💗',
   lines: [
@@ -544,6 +539,14 @@ const HEART_CARDIO = {
 // Check-in options
 const MOODS = ['😣', '😕', '🙂', '😊', '🤩'];
 const MOOD_LABELS = ['Rough', 'Meh', 'Okay', 'Good', 'Amazing'];
+// a warm line back for each mood (Rough and Meh also open today's poem)
+const MOOD_REPLY = [
+  'Rough days count too, Jaan. Checking in was brave — there\'s a little poem for you just below. 🤍',
+  'Meh is allowed. Go gentle — half-speed still counts. A poem is waiting just below 💗',
+  'Okay is a lovely place to start. 🌸',
+  'Love that for you. Let\'s make it a good one 💪',
+  'Look at you shining ✨ Ride it — but still leave 2–3 in the tank 😉',
+];
 const SYMPTOMS = ['Cramps', 'Headache', 'Bloating', 'Low energy', 'Stressed', 'Energized', 'Slept well', 'Slept badly', 'Restless legs'];
 // Symptoms that surface the "want today lighter?" offer.
 // [INTERNAL] 'Restless legs' is log-only on purpose — movement helps; it's simply
@@ -555,16 +558,16 @@ const ROUGH_SYMPTOMS = ['Cramps', 'Headache', 'Bloating', 'Low energy', 'Stresse
      personal-best nudges, and lower-body days (RDL, split squats, heaviest hip
      thrust) are saved for daytime unless legs haven't come up in 5 days.
    • The softer "leave 3–4 in the tank" cue only covers the first settling-in
-     weeks after she starts the tablet — after that evenings go back to normal
-     effort, so she's never quietly demoted for good.
+     weeks after the tablet starts — after that evenings go back to normal
+     effort, so nobody is quietly demoted for good.
    • Headache patterns only learn from HEADACHE_PATTERN_SINCE onward. */
 const EVENING_CARDIO = 'Bike · 12–15 min · steady, chatty pace';
-/* [INTERNAL] Lunch express (Nov 2026): she trains in her weekday lunch hour when
+/* [INTERNAL] Lunch express (Nov 2026): training happens in the weekday lunch hour when
    work allows, ~18 h after the tablet (its quietest window — good for lifting), but
-   only ~40 min once she's changed. So weekday 11am–1pm sessions are served trimmed
+   only ~40 min once changed. So weekday 11am–1pm sessions are served trimmed
    by default, with a one-tap switch to the full session: the main lifts + grip/carry work stay, the
    accessories and floor moves wait for full sessions, and the finisher is a short
-   easy bike so she isn't drenched going back to the office. Names match DAYS. */
+   easy bike so nobody is drenched going back to the office. Names match DAYS. */
 const EXPRESS = {
   1: ['Hip Thrust Machine', 'Romanian Deadlift', 'Seated Hamstring Curl', 'Hip Abduction Machine', 'Pallof Press'],
   2: ['Lat Pulldown', 'Seated Cable Row', 'Face Pull', 'Dumbbell Lateral Raise', 'Dead Hang'],
@@ -628,7 +631,7 @@ const ALIASES = {
 
 const KEY_LIFTS = ['Hip Thrust Machine', 'Romanian Deadlift', 'Lat Pulldown', 'Dumbbell Lateral Raise', 'Bulgarian Split Squat', 'Seated Cable Row', 'Leg Press'];
 
-// Long-term strength milestones (spec §9) — progress measured against HER OWN numbers only
+// Long-term strength milestones (spec §9) — progress measured against YOUR OWN numbers only
 const MILESTONES = [
   { name: 'Hip Thrust Machine', target: 60, reps: 10, label: '60 kg club', story: '60 kg × 10 — a serious lift. Unlocks pause reps & single-leg variations.' },
   { name: 'Hip Thrust Machine', target: 80, reps: 8, label: '80 kg club', story: 'The big one. Strong is an understatement.' },
