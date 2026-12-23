@@ -1,10 +1,16 @@
 /* SwoleSammy — offline cache */
-const CACHE = 'swolesammy-v65';
-const FONT_CACHE = 'swolesammy-fonts-v1';
+const CACHE = 'swolesammy-v66';
 const ASSETS = [
   './',
   './index.html',
   './styles.css',
+  './fonts/fonts.css',
+  './fonts/anton-latin-400-normal.woff2',
+  './fonts/caveat-latin-wght-normal.woff2',
+  './fonts/fraunces-latin-full-normal.woff2',
+  './fonts/fraunces-latin-full-italic.woff2',
+  './fonts/plus-jakarta-sans-latin-wght-normal.woff2',
+  './fonts/plus-jakarta-sans-latin-wght-italic.woff2',
   './quotes.js',
   './program.js',
   './app.js',
@@ -23,7 +29,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE && k !== FONT_CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });
@@ -33,21 +39,7 @@ self.addEventListener('fetch', e => {
   if (request.method !== 'GET') return;
   const url = new URL(request.url);
 
-  // Google Fonts: cache-first so typography works offline after first visit
-  if (url.hostname === 'fonts.googleapis.com' || url.hostname === 'fonts.gstatic.com') {
-    e.respondWith(
-      caches.open(FONT_CACHE).then(async c => {
-        const hit = await c.match(request);
-        if (hit) return hit;
-        const res = await fetch(request);
-        c.put(request, res.clone());
-        return res;
-      }).catch(() => fetch(request))
-    );
-    return;
-  }
-
-  // other cross-origin (e.g. the quotes API): network only, app has its own fallback
+  // fonts are self-hosted, so the app never goes cross-origin; leave anything else alone
   if (url.origin !== location.origin) return;
 
   // app shell: network-first (updates show immediately), cache fallback offline
