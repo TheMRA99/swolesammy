@@ -573,7 +573,7 @@ function allContent() {
 }
 
 /* ---------- festivals ----------
-   Singapore festival days by the phone's own date. Pure decoration: nothing is saved. */
+   Singapore festival days by the phone's own date. Decoration only: nothing goes into the logs (just the day the last show played). */
 // Singapore festivals: [key, main day, lead-in days, days after]. Dates from MOM's 2027 holiday list; Pongal from the Tamil calendar.
 // shortcut: the moving festivals are listed for 2027 only; add 2028's when MOM publishes them (mid-2027).
 const FESTIVALS = [['pongal', '2027-01-15', 1, 2], ['cny', '2027-02-06', 2, 1], ['ramadan', '2027-02-08', 0, 29], ['raya', '2027-03-10', 0, 2],
@@ -609,14 +609,48 @@ function ramadanNote(d, last) {
 }
 // the picture: from day 20 the Ramadan sky gets pelita lamps for the last ten nights
 const artKey = f => !f ? '' : f.key === 'ramadan' && f.n <= -19 ? 'ramadan10' : f.key;
+// Festive kit, the same in SwoleSammy and RHN: coloured only through the --s-* tokens, so each app keeps its own palette
+const fP = (n, f, sep = '') => Array.from({ length: n }, (_, i) => f(i)).join(sep);
+const fAt = (x, y, a, d) => `${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}`;
+const fBurst = (x, y, r, c, cls = 'fw', style = '') => `<g class="${cls}" style="color:var(${c});transform-origin:${x}px ${y}px;${style}">${fP(12, i => `<path d="M${fAt(x, y, i * Math.PI / 6, r * .38)}L${fAt(x, y, i * Math.PI / 6, i % 2 ? r * .72 : r)}"/>`)}</g>`;
+const fStar = (x, y, r, c) => `<path class="twinkle" d="M${fP(10, i => fAt(x, y, Math.PI * i / 5 - Math.PI / 2, i % 2 ? r * .45 : r), 'L')}z" fill="var(${c})"/>`;
+// Garland: a scalloped string w px wide with a festival charm every 30px, none in the last `skip` px (where a hero picture hangs)
+function festBand(key, w, skip = 0) {
+  const C = ['--s-rose', '--s-pearl', '--s-gold', '--s-garnet', '--s-lilac'], wire = (x, y) => `<path class="wire" d="M${x} 6V${y}"/>`;
+  const charms = {
+    xmas: (x, i) => `<g class="bulb" style="color:var(${C[i % 5]})"><circle cx="${x}" cy="15" r="9" opacity=".2"/><rect x="${x - 1.6}" y="8" width="3.2" height="3.6" rx="1"/><ellipse cx="${x}" cy="15.4" rx="3.1" ry="4.4"/></g>`,
+    newyear: (x, i) => [wire(x, 12) + fStar(x, 17, 6, '--s-gold'), wire(x, 9) + `<path d="M${x} 9l4 6-4 6-4-6z" fill="var(--s-rose)"/>`, wire(x, 14) + `<circle cx="${x}" cy="18" r="3.5" fill="var(--s-lilac)"/>`][i % 3],
+    cny: (x, i) => wire(x, 9) + `<rect x="${x - 3}" y="8.5" width="6" height="2" fill="var(--s-gold)"/><ellipse cx="${x}" cy="15" rx="6.5" ry="5.5" fill="var(${i % 2 ? '--s-rose' : '--s-garnet'})"/><rect x="${x - 3}" y="19.6" width="6" height="2" fill="var(--s-gold)"/><path d="M${x} 21.6v5" stroke="var(--s-gold)" stroke-width="1.4"/>`,
+    ramadan: (x, i) => i % 2 ? wire(x, 10 + i % 4 * 2) + fStar(x, 14 + i % 4 * 2, 4, '--s-pearl')
+      : wire(x, 9) + `<path d="M${x - 3} 9h6l2 3v7l-2 3h-6l-2-3v-7z" fill="var(--s-gold)"/><path d="M${x} 22v3" stroke="var(--s-gold)"/>`,
+    raya: (x, i) => i % 2 ? wire(x, 8) + `<path d="M${x} 8l6 6-6 6-6-6z" fill="var(--s-gold)"/><path d="M${x - 3} 11l6 6M${x + 3} 11l-6 6" stroke="var(--s-pearl)" opacity=".6"/><path d="M${x} 20l-2 5M${x} 20l2 5" stroke="var(--s-gold)"/>`
+      : `<g class="bulb" style="color:var(--s-pearl)"><circle cx="${x}" cy="13" r="7" opacity=".2"/><circle cx="${x}" cy="13" r="2.6"/></g>`,
+    vesak: (x, i) => wire(x, 8) + `<circle cx="${x}" cy="15" r="7" fill="var(${i % 2 ? '--s-pearl' : '--s-lilac'})"/><path d="M${x - 7} 15h14M${x} 8c-4 4-4 10 0 14M${x} 8c4 4 4 10 0 14" stroke="var(--s-garnet)" fill="none" opacity=".35"/>`,
+    national: (x, i) => `<path d="M${x - 13} 4L${x + 13} 4L${x} 24z" fill="var(${i % 2 ? '--s-pearl' : '--s-garnet'})"/>`,
+    deepavali: (x, i) => i % 2 ? wire(x, 10) + `<path d="M${x - 5} 19c0-6 2-9 5-9s5 3 5 9z" fill="var(--s-gold)"/><circle cx="${x}" cy="21" r="1.6" fill="var(--s-gold)"/>`
+      : wire(x, 12) + `<g transform="translate(${x} 17)">${fP(5, k => `<circle transform="rotate(${k * 72})" cy="-3.4" r="2.4" fill="var(--s-rose)"/>`)}<circle r="1.8" fill="var(--s-gold)"/></g>`,
+    pongal: x => `<g transform="translate(${x} 15)">${fP(4, k => `<circle transform="rotate(${k * 90 + 45})" cy="-5" r="1.3" fill="var(--s-pearl)"/>`)}<path d="M0 -7c5 2 7 4.5 0 13c-7-8.5-5-11 0-13z" stroke="var(--s-gold)" fill="none" opacity=".7"/></g>`,
+  };
+  const charm = charms[{ haji: 'raya', ramadan10: 'ramadan' }[key] || key] || charms.newyear, n = Math.ceil(w / 30);
+  return `<path class="wire" d="M0 2${' q15 8 30 0'.repeat(n)}"/>` + fP(n, i => 15 + i * 30 > w - skip ? '' : `<g class="charm" style="animation-delay:-${(i * .37 % 3).toFixed(2)}s">${charm(15 + i * 30, i)}</g>`);
+}
+// The big moment: on a festival's main day, one full-screen show the first time the app opens that day. Never blocks a tap.
+function festCelebrate(f, iso, key) {
+  if (!f || f.n !== 0 || f.key === 'ramadan' || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  try { if (localStorage.getItem(key) === iso) return; localStorage.setItem(key, iso); } catch (_) { return; }
+  const w = innerWidth, h = innerHeight, C = ['--s-gold', '--s-rose', '--s-pearl', '--s-lilac', '--s-garnet'];
+  // calm days get lanterns floating up; the rest get fireworks
+  const show = ['vesak', 'pongal', 'haji'].includes(f.key)
+    ? fP(20, i => { const x = Math.round(w * (i + .5) / 20), y = h + 30 + i % 3 * 25; return `<g class="rise" style="color:var(${C[i % 5]});animation-delay:${(i * .37 % 1.2).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${12 + i % 3 * 4}" fill="currentColor" opacity=".18"/><circle cx="${x}" cy="${y}" r="${4 + i % 3 * 2}" fill="currentColor"/></g>`; })
+    : fP(14, i => fBurst(Math.round(w * (.12 + .76 * (i * .618 % 1))), Math.round(h * (.08 + .5 * ((i * .382 + .1) % 1))), 40 + i % 3 * 20, C[i % 5], 'fw', `animation-delay:${(i * .22).toFixed(2)}s`));
+  document.body.insertAdjacentHTML('beforeend', `<svg class="fest-show" viewBox="0 0 ${w} ${h}" aria-hidden="true">${show}</svg>`);
+  setTimeout(() => document.querySelectorAll('.fest-show').forEach(n => n.remove()), 4800);
+}
 // Hero picture for every festival but Christmas: one 132×92 drawing, coloured only through the --s-* tokens
 function festArt(key, year) {
-  const P = (n, f, sep = '') => Array.from({ length: n }, (_, i) => f(i)).join(sep);
-  const at = (x, y, a, d) => `${(x + Math.cos(a) * d).toFixed(1)} ${(y + Math.sin(a) * d).toFixed(1)}`;
-  const burst = (x, y, r, c, cls = 'fw') => `<g class="${cls}" style="color:var(${c});transform-origin:${x}px ${y}px">${P(12, i => `<path d="M${at(x, y, i * Math.PI / 6, r * .38)}L${at(x, y, i * Math.PI / 6, i % 2 ? r * .72 : r)}"/>`)}</g>`;
-  const star = (x, y, r, c) => `<path class="twinkle" d="M${P(10, i => at(x, y, Math.PI * i / 5 - Math.PI / 2, i % 2 ? r * .45 : r), 'L')}z" fill="var(${c})"/>`;
+  const P = fP, burst = fBurst, star = fStar;
   const moon = (x, y, r, c) => `<path d="M${x} ${y - r}A${r} ${r} 0 0 0 ${x} ${y + r}A${r * 1.25} ${r * 1.25} 0 0 1 ${x} ${y - r}z" fill="var(${c})"/>`;
-  const hang = (x, y, art) => `<g class="orn"><path class="wire" d="M${x} 0V${y}"/>${art}</g>`;
+  const hang = (x, y, art) => `<g class="orn"><path class="wire" d="M${x} -6V${y}"/>${art}</g>`;
   const lantern = (x, y, c) => hang(x, y, `<rect x="${x - 5}" y="${y}" width="10" height="4" rx="1" fill="var(--s-gold)"/><ellipse cx="${x}" cy="${y + 16}" rx="14" ry="12" fill="var(${c})"/><path d="M${x} ${y + 4}V${y + 28}M${x - 7} ${y + 6}Q${x - 12} ${y + 16} ${x - 7} ${y + 26}M${x + 7} ${y + 6}Q${x + 12} ${y + 16} ${x + 7} ${y + 26}" stroke="var(--s-gold)" fill="none" opacity=".6"/><rect x="${x - 5}" y="${y + 27}" width="10" height="4" rx="1" fill="var(--s-gold)"/><path d="M${x} ${y + 31}v10" stroke="var(--s-gold)" stroke-width="2"/>`);
   const fu = (x, y) => hang(x, y, `<rect x="${x - 12}" y="${y + 5}" width="24" height="24" rx="3" transform="rotate(45 ${x} ${y + 17})" fill="var(--s-garnet)"/><text x="${x}" y="${y + 23}" text-anchor="middle" style="font:700 17px serif;letter-spacing:0">福</text>`);
   const ketupat = (x, y, s, c) => hang(x, y - s, `<path d="M${x} ${y - s}L${x + s} ${y}L${x} ${y + s}L${x - s} ${y}z" fill="var(${c})"/><path d="M${x - s / 2} ${y - s / 2}L${x + s / 2} ${y + s / 2}M${x + s / 2} ${y - s / 2}L${x - s / 2} ${y + s / 2}" stroke="var(--s-pearl)" opacity=".6"/><path d="M${x} ${y + s}l-4 9M${x} ${y + s}l4 9" stroke="var(${c})" stroke-width="2"/>`);
@@ -638,11 +672,11 @@ function festArt(key, year) {
   }[key] || '';
 }
 function seasonArt(iso) {
-  const k = season(iso);
-  if (k !== 'xmas') return `<svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">${festArt(artKey(festival(iso)), +iso.slice(0, 4))}</svg>`;
-  const bulbs = ['--rose', '--s-pearl', '--s-gold', '--s-garnet', '--s-lilac'];
-  const lights = Array.from({ length: 16 }, (_, i) => `<g class="bulb" style="color:var(${bulbs[i % 5]})"><circle cx="${15 + i * 30}" cy="16" r="9" opacity=".2"/><rect x="${13.4 + i * 30}" y="9" width="3.2" height="3.6" rx="1"/><ellipse cx="${15 + i * 30}" cy="16.4" rx="3.1" ry="4.4"/></g>`).join('');
-  return `<svg class="s-lights" width="480" height="30" aria-hidden="true"><path class="wire" d="M0 3${' q30 14 60 0'.repeat(8)}"/>${lights}</svg>
+  const f = festival(iso), k = artKey(f), xmas = f.key === 'xmas';
+  // the garland runs right-aligned; outside Christmas it leaves the right 145px to the hero picture
+  const band = `<svg class="s-lights" width="480" height="30" aria-hidden="true">${festBand(k, 480, xmas ? 0 : 145)}</svg>`;
+  if (!xmas) return band + `<svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">${festArt(k, +iso.slice(0, 4))}</svg>`;
+  return `${band}
     <svg class="s-art" viewBox="0 0 132 92" aria-hidden="true">
       <g class="orn"><path class="wire" d="M30 0V34"/><circle cx="30" cy="48" r="12" fill="var(--s-garnet)"/><path d="M18.6 45q11.4 6 22.8 0M18.6 51q11.4 6 22.8 0" stroke="var(--s-pearl)" stroke-width="1.4" fill="none" opacity=".75"/><rect x="27" y="33" width="6" height="4.4" rx="1.2" fill="var(--s-gold)"/><ellipse cx="25.6" cy="42.6" rx="2.6" ry="1.7" fill="#fff" opacity=".5" transform="rotate(-35 25.6 42.6)"/></g>
       <g class="orn"><path class="wire" d="M70 0V50"/><path d="M70 82C53 71 56 57 63 57c4 0 6.300 2.600 7 5 .7-2.400 3-5 7-5 7 0 10 14-7 25z" fill="var(--rose)"/><rect x="67" y="51" width="6" height="8" rx="1.2" fill="var(--s-gold)"/><ellipse cx="62.6" cy="63" rx="1.6" ry="2.800" fill="#fff" opacity=".5" transform="rotate(25 62.6 63)"/></g>
@@ -743,6 +777,7 @@ function render() {
   document.body.dataset.phase = info ? PHASES[info.week].key : '';
   const fest = season();
   if (fest) document.documentElement.dataset.season = fest; else delete document.documentElement.dataset.season;
+  festCelebrate(festival(), todayISO(), 'swolesammy-show');
   if (activeTab === 'today') renderToday();
   if (activeTab === 'cycle') renderCycle();
   if (activeTab === 'progress') renderProgress();

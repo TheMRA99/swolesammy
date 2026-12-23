@@ -997,12 +997,21 @@ html[data-season="ramadan"]::after { animation-delay: -1.5s; }
 .twinkle:nth-of-type(odd) { animation-delay: -1.3s; }
 .flame { transform-box: fill-box; transform-origin: 50% 100%; animation: s-flicker 1.2s ease-in-out infinite alternate; }
 @keyframes s-flicker { to { transform: scale(.86, 1.08); } }
-html[data-season="xmas"] .hero:has(.s-lights) { padding-top: 28px; }
+.hero:has(.s-lights) { padding-top: 28px; }
+html[data-season]:not([data-season="xmas"]) .s-art { top: 12px; overflow: visible; }
+html[data-season] .hero { box-shadow: var(--shadow), 0 0 34px -10px color-mix(in srgb, var(--p1) 45%, transparent); }
 .s-lights, .s-art { position: absolute; top: 0; pointer-events: none; }
-.s-lights { left: 0; }
+.s-lights { right: 0; }
 .s-art { right: 6px; width: 132px; height: 92px; }
 .s-lights .wire, .s-art .wire { fill: none; stroke: color-mix(in srgb, var(--s-pearl) 45%, transparent); stroke-width: 1; }
 .s-art text { font: 30px var(--font-block); fill: var(--s-gold); letter-spacing: .02em; }
 @media (prefers-reduced-motion: reduce) {
-  html[data-season]::before, html[data-season]::after, .bulb, .orn, .fw, .sun, .twinkle, .flame { animation: none !important; }
+  html[data-season]::before, html[data-season]::after, .bulb, .orn, .fw, .sun, .twinkle, .flame, .charm { animation: none !important; }
 }
+/* garland charms sway; the main-day show (fireworks or floating lanterns) */
+.charm { transform-box: fill-box; transform-origin: 50% 0; animation: s-swing 3.2s ease-in-out infinite alternate; }
+.fest-show { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 90; pointer-events: none; animation: s-fade 4.8s ease-in forwards; }
+.fest-show .fw { stroke-width: 2.6; animation: s-burst 1.6s ease-out both; }
+.rise { animation: s-rise 3.6s ease-out both; }
+@keyframes s-rise { to { transform: translateY(calc(-100vh - 80px)); } }
+@keyframes s-fade { 80% { opacity: 1; } to { opacity: 0; } }
