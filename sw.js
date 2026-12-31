@@ -1,5 +1,5 @@
 /* SwoleSammy — offline cache */
-const CACHE = 'swolesammy-v68';
+const CACHE = 'swolesammy-v69';
 const ASSETS = [
   './',
   './index.html',

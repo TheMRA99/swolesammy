@@ -166,6 +166,7 @@ const DAYS = {
       { name: 'Reverse Pec Deck', scheme: '2×15', rest: '60 sec', cues: ['1-sec squeeze at the peak'], alts: [
         { name: 'Bent-Over Rear Delt Raise', scheme: '2×15', tag: '💗', note: 'Chest on an incline bench to protect your back. Same muscle.' },
         { name: 'Face Pull', scheme: '2×15', tag: '💗', note: 'Interchangeable rear-delt work.' },
+        { name: 'Incline DB Ski Raise', scheme: '2×15', tag: '💗', note: 'Chest on an incline bench, very light dumbbells, straight arms sweep back past your hips like poling on skis. Upper back + rear shoulders, zero lower-back load.' },
       ] },
       { name: 'Dumbbell Lateral Raise', scheme: '3×12', rest: '60 sec', cues: ['Lead with the elbows', 'No swinging'], note: 'Strong, capable shoulders — they carry everything.', alts: [
         { name: 'Cable Lateral Raise', scheme: '2×12 each', tag: '💗', note: 'Constant tension — many find it even better.' },
@@ -274,6 +275,11 @@ const DAYS = {
         { name: 'Machine Lateral Raise', scheme: '3×12', tag: '💗', note: 'Guided path if your gym has one.' },
         { name: 'Chest-Supported Lateral Raise', scheme: '3×12', tag: '💗', note: 'Chest on an incline bench — strict reps, nothing to swing, easy on your back.' },
         { name: 'Leaning Lateral Raise', scheme: '2×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
+      ] },
+      // [INTERNAL] Physio-style balance for a pressing day: light, high-rep upper-back endurance.
+      { name: 'Incline DB Ski Raise', scheme: '2×15', rest: '45 sec', cues: ['Chest on a 30–45° incline bench', 'Very light dumbbells, arms straight', 'Sweep back past your hips like poling on skis', '1-sec squeeze, slow return'], note: 'Balances all the pressing — strong upper back, proud posture. It should burn gently, never strain.', alts: [
+        { name: 'Reverse Pec Deck', scheme: '2×15', tag: '💗', note: 'Same upper-back job, guided path.' },
+        { name: 'Band Pull-Apart', scheme: '2×20', tag: '💗', note: 'No bench free? Same squeeze with a band.' },
       ] },
       { name: 'Overhead Rope Extension', scheme: '2×12', rest: '60 sec', cues: ['Full stretch at the bottom', 'Elbows close to the head'], note: 'Pump exercise — enjoy.', alts: [
         { name: 'Rope Pushdown', scheme: '2×12', tag: '💗', note: 'Other end of the same cable — triceps.' },
@@ -406,6 +412,7 @@ const POSTURE_RESET = {
     { name: 'Thoracic Extension', scheme: '× 10', hint: 'slow · over a chair back or roller' },
     { name: 'Doorway Chest Stretch', scheme: '2 × 30 sec', hint: '' },
     { name: 'Prone Y-Raises', scheme: '2 × 10', hint: 'thumbs up, lift with love' },
+    { name: 'Prone W-Raises', scheme: '2 × 10', hint: 'elbows bent, squeeze the shoulder blades together · 2-sec hold' },
   ],
 };
 
