@@ -339,7 +339,7 @@ function buildLog(iso, dayOverride) {
   if (saved.headache) fresh.headache = JSON.parse(JSON.stringify(saved.headache));
   ['posture', 'hips', 'stretch', 'squat', 'wind'].forEach(k => { if (Array.isArray(saved[k])) fresh[k] = fresh[k].map((v, i) => !!saved[k][i]); });
   fresh.ramp = Object.assign({}, saved.ramp || {});
-  if (saved.day === day) {
+  if (saved.day === day || saved.day === undefined) {
     if (fresh.lighter) applyLighter(fresh, iso, day);
     applySwaps(fresh, saved.swaps, day);
     if (Array.isArray(saved.ex)) {
@@ -868,7 +868,7 @@ function exRowHTML(e, i, day) {
   const bw = isBodyweight(e.name);
   const unit = isDist ? 'm' : (/sec/i.test(e.scheme) ? 'sec' : (/breath/i.test(e.scheme) ? 'breaths' : 'reps'));
   // "go heavier" hints follow the same rule as the nudge: never in period week, on
-  // progesterone-course days, after the evening tablet, or in the softer weeks
+  // course days, after the evening tablet, or in the softer weeks
   const owned = ownedLastTime(e.name, e.scheme, viewDate) && !(meta && meta.tag === 'core') && !bw && goHeavierOk(viewDate) && !gentleMode(viewDate);
   const hasCues = meta && (meta.cues || meta.note || meta.rest || meta.avoid);
   const doneKey = viewDate + '|' + e.name;
@@ -1027,7 +1027,7 @@ function inReturnMode(iso) {
 }
 function returnModeExpandedToday() { return state.returnModeExpandedOn === todayISO(); }
 function suppOn(s) { return !state.suppsOff[s.key]; }
-/* [INTERNAL] Progesterone course, as prescribed — a period usually follows within
+/* [INTERNAL] Period-inducing course, as prescribed — a period usually follows within
    a week of the last tablet. Course length (or every day) + once/twice daily are
    set in Settings. Keys ptab1/ptab2 live in log.supps. */
 function periodTabInfo(iso) {
@@ -1109,9 +1109,9 @@ function dailyCareHTML(isToday) {
     </div>`;
   });
   if (pt && pt.active) {
-    const doses = pt.perDay === 2 ? [['ptab1', '🌸 Morning'], ['ptab2', '🌸 Night']] : [['ptab1', '🌸 Progesterone']];
+    const doses = pt.perDay === 2 ? [['ptab1', '🌸 Morning'], ['ptab2', '🌸 Night']] : [['ptab1', '🌸 Course tablet']];
     html += `<div class="care-slot">
-      <div class="care-when">🌸 Progesterone · ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}</div>
+      <div class="care-when">🌸 Period course · ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}</div>
       <div class="chips">${doses.map(([k, label]) => { const on = taken.includes(k); return `<button class="chip-toggle habit ${on ? 'on' : ''}" data-action="supp" data-k="${k}">${esc(label)}${on ? ` <span class="t-time">✓${times[k] ? ' ' + esc(times[k]) : ''}</span>` : ''}</button>`; }).join('')}</div>
       <div class="care-tip">${pt.len ? 'Same time each day, the way your doctor showed you. Your period usually comes within a week of the last one. 🌸' : 'Same time each day, the way your doctor showed you. 🌸'}</div>
     </div>`;
@@ -1125,7 +1125,7 @@ function dailyCareHTML(isToday) {
   if (doses.length && doses.every(k => taken.includes(k))) html += `<div class="care-done">All your care is done for today — proud of you&nbsp;💗</div>`;
   if (festival(viewDate)?.key === 'ramadan') html += `<div class="care-cycle">🌙 Ramadan: on fasting days, daytime doses move into the night, between iftar and suhoor. Check the new times with your doctor (the 5:45 tablet especially), then reset your alarms.</div>`;
   const alarms = CARE_ALARMS.filter(([, , k]) => !k || [].concat(k).some(key => active.some(s => s.key === key)));
-  if (pt && pt.active) alarms.push([pt.perDay === 2 ? 'morning & night' : 'your usual time', `Progesterone — ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}`]);
+  if (pt && pt.active) alarms.push([pt.perDay === 2 ? 'morning & night' : 'your usual time', `Course tablet — ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}`]);
   html += `<details class="care-guide"><summary>Best times &amp; phone alarms ⏰</summary>
     <p class="hint" style="margin-top:8px">This app lives fully on your phone, so it can't buzz you on its own — the surest nudge is to set these as alarms once in your Clock app 💛</p>
     <div class="alarm-list">${alarms.map(([t, d]) => `<div class="alarm-row"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
@@ -1420,7 +1420,7 @@ function renderToday() {
   const rough = (current.mood !== null && current.mood <= 1) || current.symptoms.some(s => ROUGH_SYMPTOMS.includes(s));
   const weekSessionCount = (() => { let n = 0; for (let i = 0; i < 7; i++) { const l = state.logs[addDays(todayISO(), -i)]; if (l && isSession(l)) n++; } return n; })();
   const isMonday = new Date(viewDate + 'T00:00:00').getDay() === 1;
-  // Progesterone-course days: energy can wobble — soft-surface the lighter option
+  // Course days: energy can wobble — soft-surface the lighter option
   // (council v4: replaces the old luteal-week trigger, which assumed ovulation).
   const ptToday = periodTabInfo(viewDate);
   const courseOn = !!(ptToday && ptToday.active && ptToday.day <= 3);
@@ -1820,9 +1820,9 @@ function renderCycle() {
       <details class="card">
         <summary>Adjust dates</summary>
         <label class="field"><span>Last period started</span>
-          <input type="date" class="select" value="${lp.start}" max="${todayISO()}" data-action="set-start"></label>
+          <input type="date" class="select" value="${esc(lp.start)}" max="${todayISO()}" data-action="set-start"></label>
         <label class="field"><span>Last period ended</span>
-          <input type="date" class="select" value="${lp.end || ''}" min="${lp.start}" max="${todayISO()}" data-action="set-end"></label>
+          <input type="date" class="select" value="${esc(lp.end || '')}" min="${esc(lp.start)}" max="${todayISO()}" data-action="set-end"></label>
         <label class="field"><span>Or jump straight to a week</span>
           <select class="select" data-action="set-week">
             <option value="">—</option>
@@ -1929,7 +1929,7 @@ function headacheDetailBits(h) {
   ];
 }
 function headacheDayLabel(e) {
-  return `${shortDateW(e.d)}${e.info ? ` · cycle day ${e.info.day}` : ''}${e.period ? ' (period)' : ''}${e.course ? ' · progesterone day' : ''}`;
+  return `${shortDateW(e.d)}${e.info ? ` · cycle day ${e.info.day}` : ''}${e.period ? ' (period)' : ''}${e.course ? ' · course day' : ''}`;
 }
 function headacheMonths(entries) {
   const by = {};
@@ -2023,7 +2023,7 @@ function linReg(pts) {
   return { slope, intercept, resStd: Math.sqrt(ss / Math.max(1, n - 2)), n };
 }
 
-// may the app suggest going heavier today? Not in period week, not on progesterone-
+// may the app suggest going heavier today? Not in period week, not on
 // course days, never after the evening tablet. (Readiness itself comes from the logged lifts.)
 function goHeavierOk(iso) {
   const info = cycleInfo(iso);
@@ -2250,7 +2250,7 @@ function renderProgress() {
       const done = (l.ex || []).filter(e => e.done).length, total = trained ? (l.ex || []).length : 0;
       const note = l.notes && l.notes.trim();
       parts.push(`
-        <button class="sess" data-action="open-date" data-date="${d}">
+        <button class="sess" data-action="open-date" data-date="${esc(d)}">
           <div class="row1"><span class="date">${esc(shortDateW(d))}</span>${ph ? `<span class="pill pill-${ph.key}">${esc(ph.phase)}</span>` : ''}</div>
           <div class="title">${(l.mood === 0 || l.mood) ? MOODS[l.mood] + ' ' : ''}${esc(title)} ${l.completed ? '<span class="ok">✓</span>' : ''}</div>
           ${total ? `<div class="meta">${done}/${total} exercises${l.cardioDone ? ' · cardio ✓' : ''}${l.symptoms && l.symptoms.length ? ' · ' + esc(l.symptoms.join(', ')) : ''}</div>` : (l.symptoms && l.symptoms.length ? `<div class="meta">${esc(l.symptoms.join(', '))}</div>` : '')}
@@ -2419,7 +2419,7 @@ function periodTabSettingsHTML() {
   const p = state.periodTab || { len: 10, perDay: 1, start: null };
   const pt = periodTabInfo();
   const chip = (action, v, label, on) => `<button class="chip-toggle ${on ? 'on' : ''}" data-action="${action}" data-v="${v}">${label}</button>`;
-  return `<div class="section-label" style="margin-top:18px">🌸 Progesterone course</div>
+  return `<div class="section-label" style="margin-top:18px">🌸 Period course</div>
       <p class="hint">The course your doctor gave to bring your period on. Set how long and how often — it shows in Daily care on the right days, then switches itself off.</p>
       <div class="chips">${[5, 7, 10, 12, 14, 0].map(n => chip('ptab-len', n, n ? `${n} days` : 'Every day', p.len === n)).join('')}</div>
       <div class="chips" style="margin-top:8px">${[1, 2].map(n => chip('ptab-per', n, n === 1 ? 'Once a day' : 'Twice a day', (p.perDay || 1) === n)).join('')}</div>
@@ -2884,8 +2884,13 @@ document.addEventListener('change', e => {
     reader.onload = () => {
       try {
         const data = JSON.parse(reader.result);
-        if (data && typeof data === 'object' && (data.logs || data.periods)) {
+        const obj = v => !!v && typeof v === 'object' && !Array.isArray(v);
+        if (obj(data) && (obj(data.logs) || Array.isArray(data.periods)) && (data.logs === undefined || obj(data.logs)) && (data.periods === undefined || Array.isArray(data.periods))) {
+          if (!confirm('Restore this backup? It replaces everything on this phone with what is in the file.')) return;
+          const fresh = defaultState();
           state = Object.assign(defaultState(), data);
+          // a field that should hold a list or a set of entries never comes back as text or null
+          for (const k in fresh) if (fresh[k] && typeof fresh[k] === 'object' && (!state[k] || typeof state[k] !== 'object' || Array.isArray(state[k]) !== Array.isArray(fresh[k]))) state[k] = fresh[k];
           state.periods = (state.periods || []).filter(x => x && x.start).sort((x, y) => x.start < y.start ? -1 : 1);
           save(); applyTheme(); render();
           alert('Backup restored 🎉');

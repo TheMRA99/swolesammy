@@ -226,7 +226,7 @@ const DAYS = {
       ] },
       { name: 'Glute Bridge Hold', scheme: '2×30 sec', rest: '60 sec', cues: ['Hips locked out', 'Ribs down', 'Hard glute squeeze the whole time'], note: 'Glute endurance, spine-friendly — quiet strength for a tall, proud posture.', alts: [
         { name: 'Single-Leg Glute Bridge Hold', scheme: '2×20 sec each', tag: '🔄', note: 'Harder — one leg at a time.' },
-        { name: 'Superman Hold', scheme: '2×30 sec', tag: '💗', note: 'Floor-based — same glute + back isometric, zero equipment.' },
+        { name: 'Frog Pump', scheme: '2×15', tag: '💗', note: 'On the floor, back flat on the mat — a big glute squeeze with zero equipment.' },
       ] },
       { name: 'Bird Dog', scheme: '2×10 each side', rest: '60 sec', tag: 'core', cues: ['Slow and balanced', 'Hips stay level', RISE_SLOW], alts: [
         { name: 'Dead Bug', scheme: '2×10 each side', tag: '💗', note: 'Interchangeable anti-extension core.' },
@@ -327,7 +327,7 @@ function resolveScheme(scheme, week) {
 const BODYWEIGHT = new Set([
   'Dead Bug', 'Bird Dog', 'Front Plank', 'Side Plank', 'Knee Tucks', 'Dead Hang', 'Band-Assisted Dead Hang',
   'Glute Bridge', 'Glute Bridge Hold', 'Single-Leg Glute Bridge', 'Single-Leg Glute Bridge Hold',
-  'Superman + Glute Squeeze', 'Superman Hold', 'Clamshells', 'Banded Clamshells',
+  'Superman + Glute Squeeze', 'Superman Hold', 'Frog Pump', 'Clamshells', 'Banded Clamshells',
   'Standing Hip Abduction', 'Side-Lying Adduction Raise', 'Push-Up Progression', 'Single-Leg Balance',
 ]);
 function isBodyweight(name) { return BODYWEIGHT.has(name); }
