@@ -1110,8 +1110,10 @@ function dailyCareHTML(isToday) {
   });
   if (pt && pt.active) {
     const doses = pt.perDay === 2 ? [['ptab1', '🌸 Morning'], ['ptab2', '🌸 Night']] : [['ptab1', '🌸 Course tablet']];
-    html += `<div class="care-slot">
-      <div class="care-when">🌸 Period course · ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}</div>
+    // from 10 pm the 10:30 tablet is "now" until it's ticked
+    const courseDue = hr >= 22 && !taken.includes(pt.perDay === 2 ? 'ptab2' : 'ptab1');
+    html += `<div class="care-slot ${courseDue ? 'now' : ''}">
+      <div class="care-when">🌸 Period course · ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'} · 10:30 pm${courseDue ? ' <b>· now</b>' : ''}</div>
       <div class="chips">${doses.map(([k, label]) => { const on = taken.includes(k); return `<button class="chip-toggle habit ${on ? 'on' : ''}" data-action="supp" data-k="${k}">${esc(label)}${on ? ` <span class="t-time">✓${times[k] ? ' ' + esc(times[k]) : ''}</span>` : ''}</button>`; }).join('')}</div>
       <div class="care-tip">${pt.len ? 'Same time each day, the way your doctor showed you. Your period usually comes within a week of the last one. 🌸' : 'Same time each day, the way your doctor showed you. 🌸'}</div>
     </div>`;
@@ -1125,7 +1127,7 @@ function dailyCareHTML(isToday) {
   if (doses.length && doses.every(k => taken.includes(k))) html += `<div class="care-done">All your care is done for today — proud of you&nbsp;💗</div>`;
   if (festival(viewDate)?.key === 'ramadan') html += `<div class="care-cycle">🌙 Ramadan: on fasting days, daytime doses move into the night, between iftar and suhoor. Check the new times with your doctor (the 5:45 tablet especially), then reset your alarms.</div>`;
   const alarms = CARE_ALARMS.filter(([, , k]) => !k || [].concat(k).some(key => active.some(s => s.key === key)));
-  if (pt && pt.active) alarms.push([pt.perDay === 2 ? 'morning & night' : 'your usual time', `Course tablet — ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}`]);
+  if (pt && pt.active) alarms.push([pt.perDay === 2 ? 'morning & 10:30 pm' : '10:30 pm', `Course tablet — ${pt.len ? `day ${pt.day} of ${pt.len}` : 'every day'}`]);
   html += `<details class="care-guide"><summary>Best times &amp; phone alarms ⏰</summary>
     <p class="hint" style="margin-top:8px">This app lives fully on your phone, so it can't buzz you on its own — the surest nudge is to set these as alarms once in your Clock app 💛</p>
     <div class="alarm-list">${alarms.map(([t, d]) => `<div class="alarm-row"><b>${esc(t)}</b><span>${esc(d)}</span></div>`).join('')}</div>
