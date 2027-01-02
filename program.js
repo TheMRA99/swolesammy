@@ -673,10 +673,11 @@ const NUTRITION = {
   principles: {
     title: 'Plate rules of thumb',
     lines: [
-      '<b>Protein + fibre at every meal</b> — it keeps energy smooth all day.',
-      'Carbs are friends — time the bigger portions around training; rice stays, just with company.',
-      'Most plates simply need a <b>protein anchor added</b>: chicken, fish, eggs, dal + curd together, paneer, yogurt.',
-      'Save the sweet drinks (teh, sirap, sodas) for treat moments 🍹 — water carries the day.',
+      '<b>Protein first</b> — start the plate with chicken, fish, eggs, paneer, or dal + curd together.',
+      '<b>Half the plate veg</b> — poriyal, sambar veg, salad, greens. Protein + fibre keeps energy smooth all day.',
+      '<b>Your usual rice portion, every time</b> — rice stays, just with company. On training days, have it around your session.',
+      '<b>Regular meals, no skipping</b> — steady fuel is kinder to your head and your lifts.',
+      '<b>Sweet drinks are treats</b> 🍹 — teh, sirap and sodas for the fun moments, water for the rest.',
       'During and just after period week, favour iron-rich plates: chicken thigh, red meat sometimes, spinach with a squeeze of lemon. 🍋',
     ],
   },
