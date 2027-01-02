@@ -174,7 +174,7 @@ const DAYS = {
         { name: 'Chest-Supported Lateral Raise', scheme: '3×12', tag: '💗', note: 'Chest on an incline bench — strict reps, nothing to swing, easy on your back.' },
         { name: 'Leaning Lateral Raise', scheme: '2×12 each', tag: '🔄', note: 'Lean away from a support for a bigger range.' },
       ] },
-      { name: 'Knee Tucks', scheme: '2×12', rest: '60 sec', tag: 'core', cues: ['Slow', 'Exhale as knees pull in', 'Keep the lower back relaxed on the bench'], alts: [
+      { name: 'Knee Tucks', scheme: '2×12', rest: '60 sec', tag: 'core', cues: ['Slow', 'Exhale as knees pull in', 'Curl your hips up a touch at the top', 'Keep the lower back relaxed on the bench'], note: 'Direct ab work — strength from the inside out.', alts: [
         { name: 'Reverse Crunch', scheme: '2×12', tag: '💗', note: 'Knees to chest, lift the hips a touch. Lower-ab focus.' },
         { name: 'Hanging Knee Raise', scheme: '2×10', tag: '🔄', note: 'A progression once your grip allows — more challenging.' },
       ] },
@@ -223,6 +223,10 @@ const DAYS = {
         { name: 'Goblet Squat', scheme: '2×15', tag: '💗', note: 'Compound quad option, no machine needed.' },
         { name: 'Wall Sit', scheme: '2×30–45 sec', tag: '🔄', note: 'Isometric quad work, zero equipment.' },
         { name: 'Sissy Squat', scheme: '2×12', tag: '🔄', note: 'Quad work with no weights — hold a support for balance.' },
+      ] },
+      { name: 'Knee Tucks', scheme: '2×12', rest: '60 sec', tag: 'core', cues: ['Slow', 'Exhale as knees pull in', 'Curl your hips up a touch at the top', 'Keep the lower back relaxed on the bench'], note: 'Second round of the week — this is how your core gets strong.', alts: [
+        { name: 'Reverse Crunch', scheme: '2×12', tag: '💗', note: 'Knees to chest, lift the hips a touch. Lower-ab focus.' },
+        { name: 'Hanging Knee Raise', scheme: '2×10', tag: '🔄', note: 'A progression once your grip allows — more challenging.' },
       ] },
       { name: 'Glute Bridge Hold', scheme: '2×30 sec', rest: '60 sec', cues: ['Hips locked out', 'Ribs down', 'Hard glute squeeze the whole time'], note: 'Glute endurance, spine-friendly — quiet strength for a tall, proud posture.', alts: [
         { name: 'Single-Leg Glute Bridge Hold', scheme: '2×20 sec each', tag: '🔄', note: 'Harder — one leg at a time.' },
@@ -329,6 +333,7 @@ const BODYWEIGHT = new Set([
   'Glute Bridge', 'Glute Bridge Hold', 'Single-Leg Glute Bridge', 'Single-Leg Glute Bridge Hold',
   'Superman + Glute Squeeze', 'Superman Hold', 'Frog Pump', 'Clamshells', 'Banded Clamshells',
   'Standing Hip Abduction', 'Side-Lying Adduction Raise', 'Push-Up Progression', 'Single-Leg Balance',
+  'Reverse Crunch', 'Hanging Knee Raise', 'Hollow Body Hold',
 ]);
 function isBodyweight(name) { return BODYWEIGHT.has(name); }
 
@@ -575,8 +580,8 @@ const EVENING_CARDIO = 'Bike · 12–15 min · steady, chatty pace';
    easy bike so nobody is drenched going back to the office. Names match DAYS. */
 const EXPRESS = {
   1: ['Hip Thrust Machine', 'Romanian Deadlift', 'Seated Hamstring Curl', 'Hip Abduction Machine', 'Pallof Press'],
-  2: ['Lat Pulldown', 'Seated Cable Row', 'Face Pull', 'Dumbbell Lateral Raise', 'Dead Hang'],
-  3: ['Hip Thrust Machine', 'Bulgarian Split Squat', 'Leg Press', 'Cable Kickback'],
+  2: ['Lat Pulldown', 'Seated Cable Row', 'Face Pull', 'Dumbbell Lateral Raise', 'Knee Tucks'],
+  3: ['Hip Thrust Machine', 'Bulgarian Split Squat', 'Leg Press', 'Cable Kickback', 'Knee Tucks'],
   4: ['Machine Chest Press', 'Dumbbell Shoulder Press', 'Dumbbell Lateral Raise', 'Farmer\'s Carry', 'Dead Hang'],
 };
 const EXPRESS_CARDIO = 'Bike · 8 min · easy, chatty pace';
@@ -643,6 +648,13 @@ const MILESTONES = [
   { name: 'Lat Pulldown', target: 40, reps: 10, label: 'Pull-up path', story: '40 kg × 10 — the door to your first full pull-up opens here.' },
   { name: 'Romanian Deadlift', target: 45, reps: 10, label: 'Hinge queen', story: '45 kg × 10 — barbell RDLs become an option.' },
   { name: 'Bulgarian Split Squat', target: 8, reps: 8, label: 'Steady & strong', story: '8 kg dumbbells each hand — front-foot-elevated version unlocks.' },
+];
+
+// Core milestones — best single set, in reps or seconds
+const CORE_MILESTONES = [
+  { name: 'Knee Tucks', target: 15, unit: 'reps', label: 'Core in control', story: '15 slow knee tucks — hanging knee raises are ready when you are.' },
+  { name: 'Front Plank', target: 45, unit: 'sec', label: 'Steady as a rock', story: '45 seconds, still and strong. That takes real focus.' },
+  { name: 'Hanging Knee Raise', target: 10, unit: 'reps', label: 'Hanging strong', story: '10 hanging knee raises — grip, core and nerve, all at once.' },
 ];
 
 /* ---- Nutrition (spec §2 — South Indian + halal + SG) ----

@@ -432,6 +432,28 @@ function ownedLastTime(name, scheme, beforeISO) {
   if (!ls || !ls.done || !ls.sets.length) return false;
   return ls.sets.every(s => { const r = parseInt(s.r, 10); return !isNaN(r) && r >= p.top; });
 }
+// Core moves grow by reps or seconds, not plates. Same rule: every set at the top last time.
+// Returns '' | 'more' | 'harder' (long enough already — a tougher version beats a longer set).
+function coreReady(name, scheme, beforeISO) {
+  const m = String(scheme).match(/×\s*(\d+)(?:\s*[–-]\s*(\d+))?/);
+  if (!m || /\bm\b/.test(scheme)) return '';
+  const ls = lastSets(name, beforeISO);
+  if (!ls || !ls.done || !ls.sets.length) return '';
+  const low = Math.min(...ls.sets.map(s => parseInt(s.r, 10) || 0));
+  if (low < +(m[2] || m[1])) return '';
+  return low >= (/sec/i.test(scheme) ? 45 : 15) ? 'harder' : 'more';
+}
+function bestReps(name) {
+  let best = null;
+  Object.keys(state.logs).sort().forEach(d => (state.logs[d].ex || []).forEach(e => {
+    if (normName(e.name) !== name) return;
+    (e.sets || [{ r: e.reps, done: e.done }]).forEach(s => {
+      const r = parseInt(s.r, 10);
+      if (s.done && !isNaN(r) && (!best || r > best.r)) best = { r, d };
+    });
+  }));
+  return best;
+}
 function seriesFor(name) {
   const target = normName(name);
   const pts = [];
@@ -870,6 +892,7 @@ function exRowHTML(e, i, day) {
   // "go heavier" hints follow the same rule as the nudge: never in period week, on
   // course days, after the evening tablet, or in the softer weeks
   const owned = ownedLastTime(e.name, e.scheme, viewDate) && !(meta && meta.tag === 'core') && !bw && goHeavierOk(viewDate) && !gentleMode(viewDate);
+  const core = ((baseMeta && baseMeta.tag === 'core') || (meta && meta.tag === 'core')) && goHeavierOk(viewDate) && !gentleMode(viewDate) ? coreReady(e.name, e.scheme, viewDate) : '';
   const hasCues = meta && (meta.cues || meta.note || meta.rest || meta.avoid);
   const doneKey = viewDate + '|' + e.name;
   const collapsed = e.done && !openDone.has(doneKey) && justDone !== doneKey;
@@ -909,6 +932,7 @@ function exRowHTML(e, i, day) {
           ${lastTxt ? `<div class="ex-last">${lastTxt}</div>` : ''}
           ${collapsed ? `<div class="ex-done-sum">✓ All ${(e.sets || []).length} sets done${best} · tap to open</div>` : ''}
           ${owned ? `<div class="nudge">🏆 Owned last time — add 1–2 reps <b>or</b> 2.5 kg. One, not both.</div>` : ''}
+          ${core ? `<div class="nudge">🏆 Owned last time — ${core === 'more' ? (unit === 'sec' ? 'add 5 sec a set.' : 'add 1–2 slow reps a set.') : (bw || unit === 'sec' ? 'try a tougher version from ⇄, or keep it right here.' : 'go up one small weight, back to 12 reps.')}</div>` : ''}
         </div>
         ${hasAlts ? `<button class="swap-btn" data-action="toggle-swaps" title="Swap — for variety, or if a machine's taken / you can't set it up" aria-label="Swap exercise">⇄</button>` : ''}
       </div>
@@ -1531,12 +1555,15 @@ function renderToday() {
         return {};
       })();
       const cl = current.cardioLog || {};
+      // a finisher logged at 20+ min last time earns one small step up (full daytime sessions only)
+      const cardioUp = !plan.express && week !== 1 && !afterEveningTablet(viewDate) && parseFloat(lastCl.min) >= 20 && goHeavierOk(viewDate) && !gentleMode(viewDate) && !roughToday && !rough;
       parts.push(`
         <div class="ex-row cardio-row ${current.cardioDone ? 'done' : ''}">
           <div class="top">
             <button class="check" data-action="toggle-cardio" aria-label="Cardio done">${current.cardioDone ? '✓' : ''}</button>
             <div class="ex-main"><div class="ex-name">🚶‍♀️ Cardio finisher</div><div class="ex-scheme">${esc(plan.cardio)} · ease off for the last 2 min, then step off slowly</div></div>
           </div>
+          ${cardioUp ? `<div class="nudge">✨ Felt easy last time? Go up one small notch — ${walkDay ? 'incline <b>or</b> speed' : 'one level'}. You should still be able to chat.</div>` : ''}
           <div class="cardio-fields">
             <span class="cf-label">Your settings — your call 💗</span>
             ${fields.map(([k, u]) => `<span class="cf-unit"><input class="mini" inputmode="decimal" placeholder="${lastCl[k] ? esc(lastCl[k]) : u}" value="${esc(cl[k] || '')}" data-action="cardio-field" data-field="${k}" aria-label="${u}"><i>${u}</i></span>`).join('')}
@@ -2201,6 +2228,22 @@ function renderProgress() {
           <b>${esc(m.label)}</b><span>${esc(shortLift(m.name))} · ${m.target} kg${m.reps ? ' × ' + m.reps : ''}</span>
           <div class="bar"><i style="width:${pct}%"></i></div>
           <span class="d">${cur ? cur + ' kg so far' : 'waiting for you'}</span>
+        </div>
+      </div>`);
+  });
+  CORE_MILESTONES.forEach(m => {
+    const b = bestReps(m.name);
+    const goal = `${esc(m.name)} · ${m.target} ${m.unit}`;
+    parts.push(b && b.r >= m.target ? `
+      <button class="fame hit" data-action="fame-flip">
+        <div class="ff-front"><span class="medal">🏆</span><b>${esc(m.label)}</b><span>${goal}</span></div>
+        <div class="ff-back"><b>${esc(m.label)}</b><span>${esc(m.story)}</span><span class="d">${esc(shortDate(b.d))}</span></div>
+      </button>` : `
+      <div class="fame">
+        <div class="ff-front">
+          <b>${esc(m.label)}</b><span>${goal}</span>
+          <div class="bar"><i style="width:${b ? Math.round(b.r / m.target * 100) : 0}%"></i></div>
+          <span class="d">${b ? `${b.r} ${m.unit} so far` : 'waiting for you'}</span>
         </div>
       </div>`);
   });
